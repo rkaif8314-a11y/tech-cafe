@@ -1,4 +1,4 @@
-import { StrictMode } from 'react';
+import React, { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
 import AuthGate from './components/AuthGate.tsx';
@@ -8,9 +8,9 @@ import type { MenuItem } from './types';
 import './index.css';
 
 function AuthenticatedApp() {
-  const [menu, setMenu] = React.useState<MenuItem[]>([]);
+  const [menu, setMenu] = useState<MenuItem[]>([]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     void fetchMenu().then(setMenu).catch(() => setMenu([]));
   }, []);
 
