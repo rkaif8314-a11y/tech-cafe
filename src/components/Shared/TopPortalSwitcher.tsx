@@ -16,8 +16,7 @@ interface TopPortalSwitcherProps {
   onToggleDeviceFrame: () => void;
 }
 
-export const TopPortalSwitcher: React.FC<TopPortalSwitcherProps> = (props) => {
-  const { currentRole, onChangeRole, studentScreen, onSelectStudentScreen, adminTab, onSelectAdminTab, deliveryTab, onSelectDeliveryTab, useDeviceFrame, onToggleDeviceFrame } = props;
+export const TopPortalSwitcher: React.FC<TopPortalSwitcherProps> = ({ currentRole, onChangeRole, studentScreen, onSelectStudentScreen, adminTab, onSelectAdminTab, deliveryTab, onSelectDeliveryTab, useDeviceFrame, onToggleDeviceFrame }) => {
   const [allowedRoles, setAllowedRoles] = useState<UserRole[]>(['student']);
 
   useEffect(() => {
@@ -28,11 +27,13 @@ export const TopPortalSwitcher: React.FC<TopPortalSwitcherProps> = (props) => {
       const { data: profile } = await supabase.from('profiles').select('role').eq('id', auth.user.id).maybeSingle();
       if (!active) return;
       const role = profile?.role as UserRole | undefined;
-      const roles: UserRole[] = role === 'kitchen_admin'
-        ? ['student', 'kitchen_admin']
-        : role === 'delivery_partner'
-          ? ['student', 'delivery_partner']
-          : ['student'];
+      const roles: UserRole[] = role === 'admin'
+        ? ['student', 'kitchen_admin', 'delivery_partner']
+        : role === 'kitchen_admin'
+          ? ['student', 'kitchen_admin']
+          : role === 'delivery_partner'
+            ? ['student', 'delivery_partner']
+            : ['student'];
       setAllowedRoles(roles);
       if (!roles.includes(currentRole)) onChangeRole('student');
     };
