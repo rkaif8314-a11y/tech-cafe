@@ -1,20 +1,35 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# Tech Cafe
 
-# Run and deploy your AI Studio app
+A campus-focused digital experience for discovering food, cafes, and useful student services.
 
-This contains everything you need to run your app locally.
+## 🚀 Overview
 
-View your app in AI Studio: https://ai.studio/apps/2e06d82f-4502-4d0b-997a-a7a2a191579b
+Tech Cafe explores a simple way for students to discover campus food and cafe options through a modern web interface.
 
-## Run Locally
+## 🛠️ Tech Stack
 
-**Prerequisites:**  Node.js
+- React
+- TypeScript
+- Vite
+- Modern CSS
 
+## 🛠️ Run Locally
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+```bash
+npm install
+npm run dev
+```
+
+## 📦 Production Build
+
+```bash
+npm run build
+```
+
+## 📌 Project Status
+
+Tech Cafe is an actively developed student-focused project and can be expanded with menus, locations, availability, reviews, and other campus utilities.
+
+---
+
+**Built with React, TypeScript, Vite, and modern web technologies.**
