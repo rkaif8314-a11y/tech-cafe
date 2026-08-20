@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { Smartphone, LayoutDashboard, Bike, Maximize2, Minimize2 } from 'lucide-react';
+import { doc, getDoc } from 'firebase/firestore';
+import { onAuthStateChanged } from 'firebase/auth';
+import { auth, db } from '../../firebase';
 import { UserRole, StudentScreen, AdminTab, DeliveryTab } from '../../types';
-import { supabase } from '../../lib/supabaseClient';
 
 interface TopPortalSwitcherProps {
   currentRole: UserRole;
@@ -21,24 +23,29 @@ export const TopPortalSwitcher: React.FC<TopPortalSwitcherProps> = ({ currentRol
 
   useEffect(() => {
     let active = true;
-    const loadRole = async () => {
-      const { data: auth } = await supabase.auth.getUser();
-      if (!auth.user) return;
-      const { data: profile } = await supabase.from('profiles').select('role').eq('id', auth.user.id).maybeSingle();
-      if (!active) return;
-      const role = profile?.role as UserRole | undefined;
-      const roles: UserRole[] = role === 'admin'
-        ? ['student', 'kitchen_admin', 'delivery_partner']
-        : role === 'kitchen_admin'
+    return onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        if (active) setAllowedRoles(['student']);
+        return;
+      }
+
+      try {
+        const snapshot = await getDoc(doc(db, 'profiles', user.uid));
+        const role = snapshot.exists() ? (snapshot.data().role as UserRole | undefined) : 'student';
+        const roles: UserRole[] = role === 'kitchen_admin'
           ? ['student', 'kitchen_admin']
           : role === 'delivery_partner'
             ? ['student', 'delivery_partner']
             : ['student'];
-      setAllowedRoles(roles);
-      if (!roles.includes(currentRole)) onChangeRole('student');
-    };
-    void loadRole();
-    return () => { active = false; };
+
+        if (!active) return;
+        setAllowedRoles(roles);
+        if (!roles.includes(currentRole)) onChangeRole('student');
+      } catch (error) {
+        console.warn('Could not load Firebase role:', error);
+        if (active) setAllowedRoles(['student']);
+      }
+    });
   }, [currentRole, onChangeRole]);
 
   const portalButton = (role: UserRole, icon: React.ReactNode, label: string, mobileLabel: string) => !allowedRoles.includes(role) ? null : (
