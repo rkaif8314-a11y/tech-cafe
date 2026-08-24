@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Tech Cafe logo">
+  <rect width="128" height="128" rx="30" fill="#2D342E"/>
+  <circle cx="64" cy="64" r="39" fill="#4A5D4E" stroke="#D4A373" stroke-width="3"/>
+  <path d="M42 53h42v18c0 14-9 25-21 25S42 85 42 71V53Z" fill="#FDFCF7"/>
+  <path d="M84 59h5c8 0 13 5 13 12s-5 12-13 12h-7" fill="none" stroke="#FDFCF7" stroke-width="7" stroke-linecap="round"/>
+  <path d="M50 45c0-7 7-7 7-14M64 45c0-7 7-7 7-14M78 45c0-7 7-7 7-14" fill="none" stroke="#D4A373" stroke-width="4" stroke-linecap="round"/>
+  <path d="M37 101h54" stroke="#D4A373" stroke-width="4" stroke-linecap="round"/>
+</svg>
