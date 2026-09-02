@@ -46,6 +46,7 @@ export default function AuthGate({ children }: Props) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
   const [mode, setMode] = useState<Mode>('signin');
+  const [requestedRole, setRequestedRole] = useState<Role>('student');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
@@ -91,6 +92,30 @@ export default function AuthGate({ children }: Props) {
     });
   }, []);
 
+  async function verifyRequestedRole(nextUser: User) {
+    const snapshot = await getDoc(doc(db, 'profiles', nextUser.uid));
+    if (!snapshot.exists()) {
+      if (requestedRole !== 'student') {
+        await signOut(auth);
+        throw new Error('This account is not registered as a delivery partner or admin.');
+      }
+      return;
+    }
+
+    const savedRole = String(snapshot.data().role || 'student');
+    const normalizedRole: Role =
+      savedRole === 'delivery_partner'
+        ? 'delivery_partner'
+        : savedRole === 'kitchen_admin' || savedRole === 'admin'
+          ? 'kitchen_admin'
+          : 'student';
+
+    if (normalizedRole !== requestedRole) {
+      await signOut(auth);
+      throw new Error(`This account is registered as ${normalizedRole === 'kitchen_admin' ? 'Admin' : normalizedRole === 'delivery_partner' ? 'Delivery Partner' : 'Student'}. Please select the matching portal.`);
+    }
+  }
+
   async function submit(event: FormEvent) {
     event.preventDefault();
     setBusy(true);
@@ -106,7 +131,8 @@ export default function AuthGate({ children }: Props) {
         const credential = await createUserWithEmailAndPassword(auth, normalizedEmail, password);
         if (name.trim()) await updateProfile(credential.user, { displayName: name.trim() });
       } else {
-        await signInWithEmailAndPassword(auth, normalizedEmail, password);
+        const credential = await signInWithEmailAndPassword(auth, normalizedEmail, password);
+        await verifyRequestedRole(credential.user);
       }
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'Authentication failed. Please try again.');
@@ -121,7 +147,8 @@ export default function AuthGate({ children }: Props) {
     try {
       const provider = new GoogleAuthProvider();
       provider.setCustomParameters({ prompt: 'select_account' });
-      await signInWithPopup(auth, provider);
+      const result = await signInWithPopup(auth, provider);
+      await verifyRequestedRole(result.user);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'Google sign-in failed. Please try again.');
     } finally {
@@ -221,13 +248,20 @@ export default function AuthGate({ children }: Props) {
 
         {mode !== 'reset' && (
           <div style={styles.tabs}>
-            <button type="button" style={{ ...styles.tab, ...(mode === 'signin' ? styles.activeTab : {}) }} onClick={() => { setMode('signin'); setMessage(''); }}>Sign in</button>
+            <button type="button" style={{ ...styles.tab, ...(mode === 'signin' ? styles.activeTab : {}) }} onClick={() => { setMode('signin'); setRequestedRole('student'); setMessage(''); }}>Sign in</button>
             <button type="button" style={{ ...styles.tab, ...(mode === 'signup' ? styles.activeTab : {}) }} onClick={() => { setMode('signup'); setMessage(''); }}>Create account</button>
           </div>
         )}
 
         <form onSubmit={submit} style={styles.form}>
           {mode === 'signup' && <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Full name" required style={styles.input} />}
+          {mode === 'signin' && (
+            <select value={requestedRole} onChange={(e) => setRequestedRole(e.target.value as Role)} style={styles.input} aria-label="Choose portal">
+              <option value="student">Student / Customer</option>
+              <option value="delivery_partner">Delivery Partner</option>
+              <option value="kitchen_admin">Tech Cafe Admin</option>
+            </select>
+          )}
           <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email address" autoComplete="email" required style={styles.input} />
           {mode !== 'reset' && <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password (8+ characters)" minLength={8} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} required style={styles.input} />}
           <button disabled={busy} style={styles.primary}>{busy ? 'Please wait…' : mode === 'reset' ? 'Send reset email' : mode === 'signin' ? 'Sign in' : 'Create account'}</button>
