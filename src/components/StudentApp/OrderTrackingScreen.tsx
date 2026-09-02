@@ -57,7 +57,7 @@ export const OrderTrackingScreen: React.FC<OrderTrackingScreenProps> = ({
   ];
 
   return (
-    <div className="relative min-h-screen bg-[#FDFCF7] flex flex-col justify-between max-w-md mx-auto font-sans text-[#2D342E] overflow-hidden">
+    <div className="relative min-h-screen bg-[#FDFCF7] flex flex-col justify-between w-full md:max-w-6xl mx-auto font-sans text-[#2D342E] overflow-hidden">
       {/* Top Floating App Bar */}
       <div className="absolute top-0 left-0 right-0 z-30 p-4 flex items-center justify-between pointer-events-none">
         <button
