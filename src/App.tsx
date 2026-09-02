@@ -357,7 +357,7 @@ export default function App() {
           </div>
         )}
         {!roleLoading && currentRole === 'student' && (
-          <DeviceFrame enabled={useDeviceFrame}>
+          <DeviceFrame>
             {studentScreen === 'verification' && (
               <VerificationScreen
                 onVerified={(roll) => {
@@ -470,7 +470,7 @@ export default function App() {
         )}
 
         {!roleLoading && currentRole === 'delivery_partner' && (
-          <DeviceFrame enabled={useDeviceFrame}>
+          <DeviceFrame>
             {deliveryTab === 'tasks' && (
               <DeliveryTasks
                 tasks={deliveryTasks}
