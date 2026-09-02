@@ -1,4 +1,7 @@
 import React, { useEffect, useState } from 'react';
+import { onAuthStateChanged } from 'firebase/auth';
+import { doc, getDoc } from 'firebase/firestore';
+import { auth, db } from './firebase';
 import {
   UserRole,
   StudentScreen,
@@ -18,7 +21,6 @@ import {
   CURRENT_STUDENT_USER,
 } from './data/mockData';
 
-import { TopPortalSwitcher } from './components/Shared/TopPortalSwitcher';
 import { DeviceFrame } from './components/Shared/DeviceFrame';
 
 import { VerificationScreen } from './components/StudentApp/VerificationScreen';
@@ -58,10 +60,10 @@ import {
 
 export default function App() {
   const [currentRole, setCurrentRole] = useState<UserRole>('student');
+  const [roleLoading, setRoleLoading] = useState(true);
   const [studentScreen, setStudentScreen] = useState<StudentScreen>('home');
   const [adminTab, setAdminTab] = useState<AdminTab>('orders_cards');
   const [deliveryTab, setDeliveryTab] = useState<DeliveryTab>('tasks');
-  const [useDeviceFrame, setUseDeviceFrame] = useState(true);
 
   const [menuItems, setMenuItems] = useState<MenuItem[]>(INITIAL_MENU_ITEMS);
   const [orders, setOrders] = useState<Order[]>(INITIAL_ORDERS);
@@ -87,6 +89,57 @@ export default function App() {
 
   const [isKitchenOpen, setIsKitchenOpen] = useState(true);
   const [isDeliveryOnline, setIsDeliveryOnline] = useState(true);
+
+  // The authenticated Firebase profile is the single source for the portal role.
+  // Users cannot switch into another portal from the client UI.
+  useEffect(() => {
+    let cancelled = false;
+
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        if (!cancelled) {
+          setCurrentRole('student');
+          setRoleLoading(false);
+        }
+        return;
+      }
+
+      try {
+        const snapshot = await getDoc(doc(db, 'profiles', user.uid));
+        const rawRole = snapshot.exists() ? String(snapshot.data().role || 'student') : 'student';
+        const normalizedRole: UserRole =
+          rawRole === 'delivery_partner'
+            ? 'delivery_partner'
+            : rawRole === 'kitchen_admin' || rawRole === 'admin'
+              ? 'kitchen_admin'
+              : 'student';
+
+        if (!cancelled) {
+          setCurrentRole(normalizedRole);
+          const data = snapshot.exists() ? snapshot.data() : {};
+          if (normalizedRole === 'student') {
+            setStudentUser((previous) => ({
+              ...previous,
+              name: String(data.name || user.displayName || previous.name),
+              email: String(data.email || user.email || previous.email),
+              rollNumber: String(data.studentId || previous.rollNumber),
+              phone: String(data.phone || previous.phone),
+            }));
+          }
+        }
+      } catch (error) {
+        console.error('Could not load Tech Cafe role:', error);
+        if (!cancelled) setCurrentRole('student');
+      } finally {
+        if (!cancelled) setRoleLoading(false);
+      }
+    });
+
+    return () => {
+      cancelled = true;
+      unsubscribe();
+    };
+  }, []);
 
   // Load persistent production data from Supabase. The bundled mock data remains a safe offline fallback.
   useEffect(() => {
@@ -294,21 +347,16 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-stone-100 flex flex-col selection:bg-orange-500 selection:text-white">
-      <TopPortalSwitcher
-        currentRole={currentRole}
-        onChangeRole={setCurrentRole}
-        studentScreen={studentScreen}
-        onSelectStudentScreen={setStudentScreen}
-        adminTab={adminTab}
-        onSelectAdminTab={setAdminTab}
-        deliveryTab={deliveryTab}
-        onSelectDeliveryTab={setDeliveryTab}
-        useDeviceFrame={useDeviceFrame}
-        onToggleDeviceFrame={() => setUseDeviceFrame(!useDeviceFrame)}
-      />
-
       <div className="flex-1">
-        {currentRole === 'student' && (
+        {roleLoading && (
+          <div className="min-h-[calc(100vh-52px)] grid place-items-center bg-[#FDFCF7]">
+            <div className="text-center">
+              <div className="mx-auto mb-3 h-9 w-9 animate-spin rounded-full border-4 border-[#D4A373] border-t-transparent" />
+              <p className="text-sm font-semibold text-[#4A5D4E]">Loading your Tech Cafe portal…</p>
+            </div>
+          </div>
+        )}
+        {!roleLoading && currentRole === 'student' && (
           <DeviceFrame enabled={useDeviceFrame}>
             {studentScreen === 'verification' && (
               <VerificationScreen
@@ -393,7 +441,7 @@ export default function App() {
           </DeviceFrame>
         )}
 
-        {currentRole === 'kitchen_admin' && (
+        {!roleLoading && currentRole === 'kitchen_admin' && (
           <DashboardLayout
             currentTab={adminTab}
             onSelectTab={setAdminTab}
@@ -421,7 +469,7 @@ export default function App() {
           </DashboardLayout>
         )}
 
-        {currentRole === 'delivery_partner' && (
+        {!roleLoading && currentRole === 'delivery_partner' && (
           <DeviceFrame enabled={useDeviceFrame}>
             {deliveryTab === 'tasks' && (
               <DeliveryTasks
@@ -464,7 +512,7 @@ export default function App() {
         )}
       </div>
 
-      {cloudConnected && (
+      {!roleLoading && cloudConnected && (
         <div className="fixed bottom-3 right-3 z-50 rounded-full bg-emerald-600 px-3 py-1.5 text-[11px] font-semibold text-white shadow-lg">
           Live data connected
         </div>
