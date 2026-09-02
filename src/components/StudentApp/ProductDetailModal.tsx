@@ -39,7 +39,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 bg-[#2D342E]/60 backdrop-blur-xs flex items-end sm:items-center justify-center animate-in fade-in duration-200">
-      <div className="relative w-full max-w-md bg-[#FDFCF7] rounded-t-[32px] sm:rounded-[32px] overflow-hidden shadow-2xl flex flex-col max-h-[90vh] text-[#2D342E] animate-in slide-in-from-bottom duration-300 border border-[#E8E4D9]">
+      <div className="relative w-full w-full md:max-w-6xl bg-[#FDFCF7] rounded-t-[32px] sm:rounded-[32px] overflow-hidden shadow-2xl flex flex-col max-h-[90vh] text-[#2D342E] animate-in slide-in-from-bottom duration-300 border border-[#E8E4D9]">
         
         {/* Scrollable Content Area */}
         <div className="flex-1 overflow-y-auto pb-24">
