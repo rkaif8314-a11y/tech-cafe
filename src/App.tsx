@@ -1,7 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { onAuthStateChanged } from 'firebase/auth';
-import { doc, getDoc } from 'firebase/firestore';
-import { auth, db } from './firebase';
+import { supabase } from './lib/supabaseClient';
 import {
   UserRole,
   StudentScreen,
@@ -90,23 +88,18 @@ export default function App() {
   const [isKitchenOpen, setIsKitchenOpen] = useState(true);
   const [isDeliveryOnline, setIsDeliveryOnline] = useState(true);
 
-  // The authenticated Firebase profile is the single source for the portal role.
-  // Users cannot switch into another portal from the client UI.
+  // Supabase AuthGate is the app's authentication boundary. Keep portal role
+  // resolution on the same session/profile source so the UI cannot drift from
+  // the authenticated account used by the data layer.
   useEffect(() => {
     let cancelled = false;
 
-    const unsubscribe = onAuthStateChanged(auth, async (user) => {
-      if (!user) {
-        if (!cancelled) {
-          setCurrentRole('student');
-          setRoleLoading(false);
-        }
-        return;
-      }
-
+    const loadRole = async (userId: string) => {
       try {
-        const snapshot = await getDoc(doc(db, 'profiles', user.uid));
-        const rawRole = snapshot.exists() ? String(snapshot.data().role || 'student') : 'student';
+        const { data, error } = await supabase.from('profiles').select('*').eq('id', userId).maybeSingle();
+        if (error) throw error;
+
+        const rawRole = data ? String(data.role || 'student') : 'student';
         const normalizedRole: UserRole =
           rawRole === 'delivery_partner'
             ? 'delivery_partner'
@@ -116,13 +109,14 @@ export default function App() {
 
         if (!cancelled) {
           setCurrentRole(normalizedRole);
-          const data = snapshot.exists() ? snapshot.data() : {};
-          if (normalizedRole === 'student') {
+          if (normalizedRole === 'student' && data) {
             setStudentUser((previous) => ({
               ...previous,
-              name: String(data.name || user.displayName || previous.name),
-              email: String(data.email || user.email || previous.email),
-              rollNumber: String(data.studentId || previous.rollNumber),
+              name: String(data.name || data.full_name || previous.name),
+              email: String(data.email || previous.email),
+              rollNumber: String(data.student_id || data.studentId || data.roll_number || previous.rollNumber),
+              hostel: String(data.hostel || previous.hostel),
+              roomNumber: String(data.room_number || data.roomNumber || previous.roomNumber),
               phone: String(data.phone || previous.phone),
             }));
           }
@@ -130,14 +124,38 @@ export default function App() {
       } catch (error) {
         console.error('Could not load Tech Cafe role:', error);
         if (!cancelled) setCurrentRole('student');
-      } finally {
-        if (!cancelled) setRoleLoading(false);
       }
+    };
+
+    const loadSession = async () => {
+      const { data } = await supabase.auth.getSession();
+      if (cancelled) return;
+      if (!data.session?.user) {
+        setCurrentRole('student');
+        setRoleLoading(false);
+        return;
+      }
+      await loadRole(data.session.user.id);
+      if (!cancelled) setRoleLoading(false);
+    };
+
+    void loadSession();
+
+    const { data: listener } = supabase.auth.onAuthStateChange(async (_event, session) => {
+      if (cancelled) return;
+      setRoleLoading(true);
+      if (!session?.user) {
+        setCurrentRole('student');
+        setRoleLoading(false);
+        return;
+      }
+      await loadRole(session.user.id);
+      if (!cancelled) setRoleLoading(false);
     });
 
     return () => {
       cancelled = true;
-      unsubscribe();
+      listener.subscription.unsubscribe();
     };
   }, []);
 
@@ -259,17 +277,11 @@ export default function App() {
   };
 
   const handleToggleStock = async (itemId: string) => {
-    let nextValue = false;
-    setMenuItems((prev) => {
-      const next = prev.map((item) => {
-        if (item.id === itemId) {
-          nextValue = !item.inStock;
-          return { ...item, inStock: nextValue };
-        }
-        return item;
-      });
-      return next;
-    });
+    const currentItem = menuItems.find((item) => item.id === itemId);
+    if (!currentItem) return;
+    const nextValue = !currentItem.inStock;
+
+    setMenuItems((prev) => prev.map((item) => (item.id === itemId ? { ...item, inStock: nextValue } : item)));
 
     if (cloudConnected) {
       try {
@@ -443,80 +455,38 @@ export default function App() {
 
         {!roleLoading && currentRole === 'kitchen_admin' && (
           <DashboardLayout
-            currentTab={adminTab}
-            onSelectTab={setAdminTab}
-            orders={orders}
+            activeTab={adminTab}
+            onTabChange={setAdminTab}
             isKitchenOpen={isKitchenOpen}
-            onToggleKitchen={() => setIsKitchenOpen(!isKitchenOpen)}
+            isDeliveryOnline={isDeliveryOnline}
+            onKitchenToggle={() => setIsKitchenOpen((v) => !v)}
+            onDeliveryToggle={() => setIsDeliveryOnline((v) => !v)}
           >
-            {adminTab === 'orders_cards' && (
-              <OrdersManagement orders={orders} onUpdateOrderStatus={handleUpdateOrderStatus} />
-            )}
-            {adminTab === 'live_queue' && (
-              <LiveOrderQueue orders={orders} onUpdateOrderStatus={handleUpdateOrderStatus} />
-            )}
-            {adminTab === 'menu' && (
-              <MenuManagement
-                menuItems={menuItems}
-                onToggleStock={handleToggleStock}
-                onAddItem={handleAddMenuItem}
-                onDeleteItem={handleDeleteMenuItem}
-              />
-            )}
-            {adminTab === 'analytics' && <AnalyticsView />}
-            {adminTab === 'inventory' && <InventoryView />}
+            {adminTab === 'orders_cards' && <OrdersManagement orders={orders} onUpdateStatus={handleUpdateOrderStatus} />}
+            {adminTab === 'live_queue' && <LiveOrderQueue orders={orders} onUpdateStatus={handleUpdateOrderStatus} />}
+            {adminTab === 'menu' && <MenuManagement menuItems={menuItems} onAddItem={handleAddMenuItem} onDeleteItem={handleDeleteMenuItem} />}
+            {adminTab === 'analytics' && <AnalyticsView orders={orders} />}
+            {adminTab === 'inventory' && <InventoryView menuItems={menuItems} onToggleStock={handleToggleStock} />}
             {adminTab === 'settings' && <SettingsView />}
           </DashboardLayout>
         )}
 
         {!roleLoading && currentRole === 'delivery_partner' && (
-          <DeviceFrame>
-            {deliveryTab === 'tasks' && (
-              <DeliveryTasks
-                tasks={deliveryTasks}
-                activeTask={activeDeliveryTask}
-                onAcceptTask={handleAcceptDeliveryTask}
-                onRejectTask={handleRejectDeliveryTask}
-                onOpenActiveTask={() => setDeliveryTab('active_delivery')}
-                currentTab={deliveryTab}
-                onNavigateTab={setDeliveryTab}
-                isOnline={isDeliveryOnline}
-                onToggleOnline={() => setIsDeliveryOnline(!isDeliveryOnline)}
-              />
-            )}
-
-            {deliveryTab === 'active_delivery' &&
-              (activeDeliveryTask ? (
-                <ActiveDelivery
-                  task={activeDeliveryTask}
-                  onBack={() => setDeliveryTab('tasks')}
-                  onCompleteDelivery={handleCompleteDelivery}
-                />
-              ) : (
-                <DeliveryTasks
-                  tasks={deliveryTasks}
-                  activeTask={activeDeliveryTask}
-                  onAcceptTask={handleAcceptDeliveryTask}
-                  onRejectTask={handleRejectDeliveryTask}
-                  onOpenActiveTask={() => setDeliveryTab('active_delivery')}
-                  currentTab={deliveryTab}
-                  onNavigateTab={setDeliveryTab}
-                  isOnline={isDeliveryOnline}
-                  onToggleOnline={() => setIsDeliveryOnline(!isDeliveryOnline)}
-                />
-              ))}
-
-            {deliveryTab === 'earnings' && <EarningsView onNavigateTab={setDeliveryTab} />}
-            {deliveryTab === 'profile' && <DeliveryProfile onNavigateTab={setDeliveryTab} />}
-          </DeviceFrame>
+          <DashboardLayout
+            activeTab={deliveryTab}
+            onTabChange={setDeliveryTab}
+            isKitchenOpen={isKitchenOpen}
+            isDeliveryOnline={isDeliveryOnline}
+            onKitchenToggle={() => setIsKitchenOpen((v) => !v)}
+            onDeliveryToggle={() => setIsDeliveryOnline((v) => !v)}
+          >
+            {deliveryTab === 'tasks' && <DeliveryTasks tasks={deliveryTasks} onAccept={handleAcceptDeliveryTask} onReject={handleRejectDeliveryTask} />}
+            {deliveryTab === 'active_delivery' && <ActiveDelivery task={activeDeliveryTask} onComplete={handleCompleteDelivery} />}
+            {deliveryTab === 'earnings' && <EarningsView tasks={deliveryTasks} />}
+            {deliveryTab === 'profile' && <DeliveryProfile />}
+          </DashboardLayout>
         )}
       </div>
-
-      {!roleLoading && cloudConnected && (
-        <div className="fixed bottom-3 right-3 z-50 rounded-full bg-emerald-600 px-3 py-1.5 text-[11px] font-semibold text-white shadow-lg">
-          Live data connected
-        </div>
-      )}
     </div>
   );
 }
