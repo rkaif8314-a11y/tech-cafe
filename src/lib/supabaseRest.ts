@@ -1,8 +1,8 @@
 import type { DeliveryTask, MenuItem, Order, OrderItemSummary, StudentUser } from '../types';
 import { supabase } from './supabaseClient';
 
-const SUPABASE_URL = (import.meta.env.VITE_SUPABASE_URL as string | undefined) || 'https://sdnoortvdfbcgnwbgczm.supabase.co';
-const SUPABASE_KEY = (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined) || 'sb_publishable_zpWru2ZlvIisESMd0uSHiw_DXmXhj2p';
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string;
+const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string;
 const rest = `${SUPABASE_URL}/rest/v1`;
 
 async function request<T>(table: string, init: RequestInit = {}, query = ''): Promise<T> {
