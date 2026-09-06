@@ -1,0 +1,7 @@
+# Security notes
+
+- Keep Supabase publishable credentials in deployment environment variables rather than source files.
+- Never place Supabase service-role keys, Firebase Admin credentials, or other server secrets in browser code.
+- Keep Firestore and Supabase row-level/security policies enabled in production.
+- Treat student identity, contact, hostel/room, order, and delivery information as private data.
+- Rotate any credential that has ever been committed as a secret, even if it is later removed from the source tree.
