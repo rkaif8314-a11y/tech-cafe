@@ -4,7 +4,6 @@ import { supabase } from '../../lib/supabaseClient';
 import type { Session } from '@supabase/supabase-js';
 
 type Props = { children: React.ReactNode };
-
 type Profile = { role?: 'student' | 'kitchen_admin' | 'delivery_partner' | 'admin'; full_name?: string | null };
 
 export function AuthGate({ children }: Props) {
@@ -27,6 +26,11 @@ export function AuthGate({ children }: Props) {
       return;
     }
 
+    const loadProfile = async (userId: string) => {
+      const { data } = await supabase.from('profiles').select('role,full_name').eq('id', userId).maybeSingle();
+      if (mounted) setProfile(data || { role: 'student' });
+    };
+
     const load = async () => {
       const { data } = await supabase.auth.getSession();
       if (!mounted) return;
@@ -35,18 +39,17 @@ export function AuthGate({ children }: Props) {
       setLoading(false);
     };
 
-    const loadProfile = async (userId: string) => {
-      const { data } = await supabase.from('profiles').select('role,full_name').eq('id', userId).maybeSingle();
-      if (mounted) setProfile(data || { role: 'student' });
-    };
-
     void load();
-    const { data: listener } = supabase.auth.onAuthStateChange(async (_event, nextSession) => {
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
       if (!mounted) return;
       setSession(nextSession);
       setError('');
-      if (nextSession?.user) await loadProfile(nextSession.user.id);
-      else setProfile(null);
+      if (nextSession?.user) {
+        // Supabase auth callbacks run under an internal lock; defer the profile query so it does not re-enter auth work.
+        setTimeout(() => { if (mounted) void loadProfile(nextSession.user.id); }, 0);
+      } else {
+        setProfile(null);
+      }
       setLoading(false);
     });
 
@@ -80,10 +83,7 @@ export function AuthGate({ children }: Props) {
   const oauth = async (provider: 'google' | 'github') => {
     if (!supabase) return;
     setBusy(true); setError('');
-    const { error: authError } = await supabase.auth.signInWithOAuth({
-      provider,
-      options: { redirectTo: window.location.origin },
-    });
+    const { error: authError } = await supabase.auth.signInWithOAuth({ provider, options: { redirectTo: window.location.origin } });
     if (authError) { setError(authError.message); setBusy(false); }
   };
 
@@ -95,35 +95,35 @@ export function AuthGate({ children }: Props) {
     if (resetError) setError(resetError.message); else setMessage('Password reset email sent.');
   };
 
-  if (loading) return <div className="min-h-screen grid place-items-center bg-stone-950 text-white"><Loader2 className="animate-spin" /></div>;
+  if (loading) return <div className="min-h-screen grid place-items-center bg-stone-950 text-white" role="status" aria-label="Loading Tech Cafe"><Loader2 className="animate-spin" /></div>;
   if (session) return <>{children}</>;
 
   return (
     <main className="min-h-screen bg-stone-950 text-white flex items-center justify-center p-5">
-      <section className="w-full max-w-md rounded-3xl bg-white text-stone-900 p-7 shadow-2xl">
+      <section className="w-full max-w-md rounded-3xl bg-white text-stone-900 p-7 shadow-2xl" aria-labelledby="auth-title">
         <div className="mb-6">
-          <div className="mb-4 inline-flex rounded-2xl bg-orange-500 p-3 text-white"><ShieldCheck /></div>
-          <h1 className="text-3xl font-black tracking-tight">Tech Cafe</h1>
+          <div className="mb-4 inline-flex rounded-2xl bg-orange-500 p-3 text-white" aria-hidden="true"><ShieldCheck /></div>
+          <h1 id="auth-title" className="text-3xl font-black tracking-tight">Tech Cafe</h1>
           <p className="mt-1 text-sm text-stone-500">Campus food, ordering and delivery — all in one place.</p>
         </div>
-        <div className="grid grid-cols-2 rounded-xl bg-stone-100 p-1 mb-5">
-          <button onClick={() => setMode('signin')} className={`rounded-lg py-2 text-sm font-bold ${mode === 'signin' ? 'bg-white shadow' : 'text-stone-500'}`}>Sign in</button>
-          <button onClick={() => setMode('signup')} className={`rounded-lg py-2 text-sm font-bold ${mode === 'signup' ? 'bg-white shadow' : 'text-stone-500'}`}>Create account</button>
+        <div className="grid grid-cols-2 rounded-xl bg-stone-100 p-1 mb-5" role="tablist" aria-label="Authentication mode">
+          <button type="button" role="tab" aria-selected={mode === 'signin'} onClick={() => setMode('signin')} className={`rounded-lg py-2 text-sm font-bold ${mode === 'signin' ? 'bg-white shadow' : 'text-stone-500'}`}>Sign in</button>
+          <button type="button" role="tab" aria-selected={mode === 'signup'} onClick={() => setMode('signup')} className={`rounded-lg py-2 text-sm font-bold ${mode === 'signup' ? 'bg-white shadow' : 'text-stone-500'}`}>Create account</button>
         </div>
         <div className="grid grid-cols-2 gap-2 mb-5">
-          <button disabled={busy} onClick={() => void oauth('google')} className="rounded-xl border border-stone-200 py-2.5 text-sm font-semibold hover:bg-stone-50 disabled:opacity-50">Google</button>
-          <button disabled={busy} onClick={() => void oauth('github')} className="rounded-xl border border-stone-200 py-2.5 text-sm font-semibold hover:bg-stone-50 disabled:opacity-50 flex items-center justify-center gap-2"><Github size={16}/> GitHub</button>
+          <button type="button" disabled={busy} onClick={() => void oauth('google')} className="rounded-xl border border-stone-200 py-2.5 text-sm font-semibold hover:bg-stone-50 disabled:opacity-50">Google</button>
+          <button type="button" disabled={busy} onClick={() => void oauth('github')} className="rounded-xl border border-stone-200 py-2.5 text-sm font-semibold hover:bg-stone-50 disabled:opacity-50 flex items-center justify-center gap-2"><Github size={16} aria-hidden="true"/> GitHub</button>
         </div>
-        <div className="flex items-center gap-3 mb-5 text-xs text-stone-400"><span className="h-px flex-1 bg-stone-200"/>OR<span className="h-px flex-1 bg-stone-200"/></div>
+        <div className="flex items-center gap-3 mb-5 text-xs text-stone-400" aria-hidden="true"><span className="h-px flex-1 bg-stone-200"/>OR<span className="h-px flex-1 bg-stone-200"/></div>
         <form onSubmit={submit} className="space-y-3">
-          {mode === 'signup' && <input required value={name} onChange={e => setName(e.target.value)} placeholder="Full name" className="w-full rounded-xl border p-3 outline-none focus:ring-2 focus:ring-orange-400" />}
-          <input required type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="College email" className="w-full rounded-xl border p-3 outline-none focus:ring-2 focus:ring-orange-400" />
-          <input required minLength={6} type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Password" className="w-full rounded-xl border p-3 outline-none focus:ring-2 focus:ring-orange-400" />
-          {error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-          {message && <p className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-700">{message}</p>}
-          <button disabled={busy} className="w-full rounded-xl bg-orange-500 py-3 font-bold text-white hover:bg-orange-600 disabled:opacity-50">{busy ? 'Please wait…' : mode === 'signin' ? 'Sign in' : 'Create account'}</button>
+          {mode === 'signup' && <label className="block"><span className="sr-only">Full name</span><input required value={name} onChange={e => setName(e.target.value)} placeholder="Full name" autoComplete="name" className="w-full rounded-xl border p-3 outline-none focus:ring-2 focus:ring-orange-400" /></label>}
+          <label className="block"><span className="sr-only">College email</span><input required type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="College email" autoComplete="email" className="w-full rounded-xl border p-3 outline-none focus:ring-2 focus:ring-orange-400" /></label>
+          <label className="block"><span className="sr-only">Password</span><input required minLength={6} type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Password" autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} className="w-full rounded-xl border p-3 outline-none focus:ring-2 focus:ring-orange-400" /></label>
+          {error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+          {message && <p role="status" className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-700">{message}</p>}
+          <button type="submit" disabled={busy} className="w-full rounded-xl bg-orange-500 py-3 font-bold text-white hover:bg-orange-600 disabled:opacity-50">{busy ? 'Please wait…' : mode === 'signin' ? 'Sign in' : 'Create account'}</button>
         </form>
-        {mode === 'signin' && <button disabled={busy} onClick={() => void resetPassword()} className="mt-4 w-full text-sm font-semibold text-orange-600 hover:underline flex items-center justify-center gap-2"><Mail size={15}/> Forgot password?</button>}
+        {mode === 'signin' && <button type="button" disabled={busy} onClick={() => void resetPassword()} className="mt-4 w-full text-sm font-semibold text-orange-600 hover:underline flex items-center justify-center gap-2"><Mail size={15} aria-hidden="true"/> Forgot password?</button>}
       </section>
     </main>
   );
