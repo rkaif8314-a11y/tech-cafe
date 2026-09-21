@@ -4,22 +4,36 @@ import { supabase } from './supabaseClient';
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string;
 const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string;
 const rest = `${SUPABASE_URL}/rest/v1`;
+const REQUEST_TIMEOUT_MS = 15_000;
 
 async function request<T>(table: string, init: RequestInit = {}, query = ''): Promise<T> {
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token || SUPABASE_KEY;
-  const response = await fetch(`${rest}/${table}${query}`, {
-    ...init,
-    headers: {
-      apikey: SUPABASE_KEY,
-      Authorization: `Bearer ${token}`,
-      'Content-Type': 'application/json',
-      ...(init.headers || {}),
-    },
-  });
-  if (!response.ok) throw new Error(`Supabase ${response.status}: ${await response.text()}`);
-  if (response.status === 204) return undefined as T;
-  return response.json() as Promise<T>;
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+
+  try {
+    const response = await fetch(`${rest}/${table}${query}`, {
+      ...init,
+      signal: init.signal ?? controller.signal,
+      headers: {
+        apikey: SUPABASE_KEY,
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+        ...(init.headers || {}),
+      },
+    });
+    if (!response.ok) throw new Error(`Supabase ${response.status}: ${await response.text()}`);
+    if (response.status === 204) return undefined as T;
+    return response.json() as Promise<T>;
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'AbortError') {
+      throw new Error('Supabase request timed out. Please check your connection and try again.');
+    }
+    throw error;
+  } finally {
+    window.clearTimeout(timeout);
+  }
 }
 
 const menuFromRow = (r: any): MenuItem => ({ id: r.id, name: r.name, category: r.category, price: Number(r.price), rating: Number(r.rating ?? 4.5), reviewsCount: Number(r.reviews_count ?? 0), description: r.description ?? '', image: r.image ?? '', isVeg: Boolean(r.is_veg), isBestSeller: Boolean(r.is_best_seller), inStock: Boolean(r.in_stock), customizationOptions: Array.isArray(r.customization_options) ? r.customization_options : [] });
