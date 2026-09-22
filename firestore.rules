@@ -23,5 +23,11 @@ service cloud.firestore {
 
       allow delete: if request.auth != null && request.auth.uid == userId;
     }
+
+    // Deny every future collection unless it is explicitly granted above.
+    // This makes newly introduced collections fail closed by default.
+    match /{document=**} {
+      allow read, write: if false;
+    }
   }
 }
