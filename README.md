@@ -33,3 +33,8 @@ Tech Cafe is an actively developed student-focused project and can be expanded w
 ---
 
 **Built with React, TypeScript, Vite, and modern web technologies.**
+
+
+## User Roles
+
+The project can evolve around three practical campus roles: students who discover and order items, delivery partners who manage assigned deliveries, and administrators who manage catalog and operational information. Authorization should be enforced server-side rather than relying only on hidden UI controls.
