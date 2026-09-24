@@ -5,8 +5,10 @@ const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string;
 const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string;
 const rest = `${SUPABASE_URL}/rest/v1`;
 const REQUEST_TIMEOUT_MS = 15_000;
+const isSupabaseConfigured = Boolean(SUPABASE_URL && SUPABASE_KEY);
 
 async function request<T>(table: string, init: RequestInit = {}, query = ''): Promise<T> {
+  if (!isSupabaseConfigured) throw new Error('Supabase is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY.');
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token || SUPABASE_KEY;
   const controller = new AbortController();
