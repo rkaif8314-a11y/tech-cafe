@@ -61,7 +61,9 @@ export async function fetchOrders(): Promise<Order[]> {
 export async function fetchDeliveryTasks(): Promise<DeliveryTask[]> { return (await request<any[]>('delivery_tasks', {}, '?select=*&order=created_at.desc&limit=100')).map(taskFromRow); }
 
 export async function verifyStudent(rollNumber: string): Promise<StudentUser | null> {
-  const rows = await request<any[]>('profiles', {}, `?select=*&roll_number=eq.${encodeURIComponent(rollNumber)}&limit=1`);
+  const normalizedRollNumber = rollNumber.trim();
+  if (!normalizedRollNumber) return null;
+  const rows = await request<any[]>('profiles', {}, `?select=*&roll_number=eq.${encodeURIComponent(normalizedRollNumber)}&limit=1`);
   if (!rows[0]) return null;
   const r = rows[0];
   return { name: r.name, email: r.email ?? '', rollNumber: r.roll_number, hostel: r.hostel ?? '', roomNumber: r.room_number ?? '', isVerified: Boolean(r.is_verified), phone: r.phone ?? '' };
