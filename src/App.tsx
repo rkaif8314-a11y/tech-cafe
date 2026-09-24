@@ -141,8 +141,8 @@ export default function App() {
 
     void loadSession();
 
-    const { data: listener } = supabase.auth.onAuthStateChange(async (_event, session) => {
-      if (cancelled) return;
+    const { data: listener } = supabase.auth.onAuthStateChange(async (event, session) => {
+      if (cancelled || event === 'INITIAL_SESSION') return;
       setRoleLoading(true);
       if (!session?.user) {
         setCurrentRole('student');
