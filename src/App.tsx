@@ -264,6 +264,9 @@ export default function App() {
   };
 
   const handleUpdateOrderStatus = async (orderId: string, nextStatus: OrderStatus) => {
+    const previousOrders = orders;
+    const previousTrackingOrder = activeTrackingOrder;
+
     setOrders((prevOrders) => prevOrders.map((o) => (o.id === orderId ? { ...o, status: nextStatus } : o)));
     setActiveTrackingOrder((prev) => (prev && prev.id === orderId ? { ...prev, status: nextStatus } : prev));
 
@@ -271,12 +274,15 @@ export default function App() {
       try {
         await updateOrderStatus(orderId, nextStatus);
       } catch (error) {
-        console.warn('Order status persistence failed:', error);
+        console.warn('Order status persistence failed; reverting local change:', error);
+        setOrders(previousOrders);
+        setActiveTrackingOrder(previousTrackingOrder);
       }
     }
   };
 
   const handleToggleStock = async (itemId: string) => {
+    const previousMenuItems = menuItems;
     const currentItem = menuItems.find((item) => item.id === itemId);
     if (!currentItem) return;
     const nextValue = !currentItem.inStock;
@@ -287,34 +293,41 @@ export default function App() {
       try {
         await updateMenuStock(itemId, nextValue);
       } catch (error) {
-        console.warn('Stock persistence failed:', error);
+        console.warn('Stock persistence failed; reverting local change:', error);
+        setMenuItems(previousMenuItems);
       }
     }
   };
 
   const handleAddMenuItem = async (item: MenuItem) => {
+    const previousMenuItems = menuItems;
     setMenuItems((previous) => [item, ...previous]);
     if (cloudConnected) {
       try {
         await persistAddMenuItem(item);
       } catch (error) {
-        console.warn('Menu item persistence failed:', error);
+        console.warn('Menu item persistence failed; reverting local change:', error);
+        setMenuItems(previousMenuItems);
       }
     }
   };
 
   const handleDeleteMenuItem = async (itemId: string) => {
+    const previousMenuItems = menuItems;
     setMenuItems((prev) => prev.filter((item) => item.id !== itemId));
     if (cloudConnected) {
       try {
         await persistDeleteMenuItem(itemId);
       } catch (error) {
-        console.warn('Menu delete persistence failed:', error);
+        console.warn('Menu delete persistence failed; restoring local item:', error);
+        setMenuItems(previousMenuItems);
       }
     }
   };
 
   const handleAcceptDeliveryTask = async (taskId: string) => {
+    const previousTasks = deliveryTasks;
+    const previousActiveTask = activeDeliveryTask;
     const targetTask = deliveryTasks.find((t) => t.id === taskId);
     if (!targetTask) return;
 
@@ -327,23 +340,29 @@ export default function App() {
       try {
         await updateDeliveryTask(taskId, 'accepted');
       } catch (error) {
-        console.warn('Delivery status persistence failed:', error);
+        console.warn('Delivery status persistence failed; reverting local change:', error);
+        setDeliveryTasks(previousTasks);
+        setActiveDeliveryTask(previousActiveTask);
       }
     }
   };
 
   const handleRejectDeliveryTask = async (taskId: string) => {
+    const previousTasks = deliveryTasks;
     setDeliveryTasks((prev) => prev.filter((t) => t.id !== taskId));
     if (cloudConnected && !taskId.startsWith('task-')) {
       try {
         await updateDeliveryTask(taskId, 'rejected');
       } catch (error) {
-        console.warn('Delivery rejection persistence failed:', error);
+        console.warn('Delivery rejection persistence failed; restoring local task:', error);
+        setDeliveryTasks(previousTasks);
       }
     }
   };
 
   const handleCompleteDelivery = async (taskId: string) => {
+    const previousTasks = deliveryTasks;
+    const previousActiveTask = activeDeliveryTask;
     setDeliveryTasks((prev) => prev.map((t) => (t.id === taskId ? { ...t, status: 'delivered' } : t)));
     setActiveDeliveryTask(undefined);
     setDeliveryTab('tasks');
@@ -352,7 +371,10 @@ export default function App() {
       try {
         await updateDeliveryTask(taskId, 'delivered');
       } catch (error) {
-        console.warn('Delivery completion persistence failed:', error);
+        console.warn('Delivery completion persistence failed; reverting local change:', error);
+        setDeliveryTasks(previousTasks);
+        setActiveDeliveryTask(previousActiveTask);
+        setDeliveryTab('active_delivery');
       }
     }
   };
