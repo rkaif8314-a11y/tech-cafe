@@ -38,7 +38,7 @@ export default function CafeAI({ menu }: Props) {
   return (
     <>
       {open && (
-        <section className="fixed bottom-20 right-4 z-[70] w-[min(380px,calc(100vw-2rem))] overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-2xl">
+        <section className="fixed bottom-40 right-4 z-[70] w-[min(380px,calc(100vw-2rem))] overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-2xl sm:bottom-28 sm:right-6">
           <header className="flex items-center justify-between bg-[#2D342E] px-4 py-3 text-white">
             <div className="flex items-center gap-2"><Bot className="h-5 w-5 text-[#D4A373]" /><div><p className="font-semibold">CafeAI</p><p className="text-[11px] text-stone-300">Recommendations from the live menu</p></div></div>
             <button type="button" onClick={() => setOpen(false)} aria-label="Close CafeAI"><X className="h-5 w-5" /></button>
@@ -55,7 +55,7 @@ export default function CafeAI({ menu }: Props) {
           </form>
         </section>
       )}
-      <button type="button" onClick={() => setOpen((value) => !value)} className="fixed bottom-4 right-4 z-[69] flex items-center gap-2 rounded-full bg-[#2D342E] px-4 py-3 text-sm font-bold text-white shadow-xl hover:scale-[1.02]" aria-label="Open CafeAI"><Sparkles className="h-4 w-4 text-[#D4A373]" /> CafeAI</button>
+      <button type="button" onClick={() => setOpen((value) => !value)} className="fixed bottom-24 right-4 z-[69] flex items-center gap-2 rounded-full bg-[#2D342E] px-4 py-3 text-sm font-bold text-white shadow-xl transition hover:scale-[1.02] sm:bottom-6 sm:right-6" aria-label="Open CafeAI"><Sparkles className="h-4 w-4 text-[#D4A373]" /> CafeAI</button>
     </>
   );
 }
