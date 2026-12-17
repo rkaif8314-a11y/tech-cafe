@@ -67,8 +67,8 @@ npm run preview  # Preview the production build locally
 
 ## Deployment notes
 
-- **Vercel:** the repository includes `vercel.json`; this is the intended deployment target for the frontend and the `api/cafe-ai.ts` function. Add the required environment variables in the Vercel project settings.
-- **Firebase Hosting:** `firebase.json` and the Firebase Hosting workflow deploy the static Vite build. The current Firebase Hosting rewrite serves the SPA; it does not automatically host the Vercel-style `/api/cafe-ai` function.
+- **Vercel (primary):** the repository includes `vercel.json`; this is the intended deployment target for the frontend and the `api/cafe-ai.ts` function. Add the required environment variables in the Vercel project settings.
+- **Optional Firebase Hosting:** `firebase.json` contains a static SPA hosting configuration if you choose to deploy the frontend there manually. Firebase Hosting is separate from Firebase Authentication and does not host the Vercel-style `/api/cafe-ai` function. The active automated deployment target is Vercel.
 - Configure Firebase Authentication authorized domains and deploy `firestore.rules` to the correct Firebase project before testing sign-in.
 
 ## Repository structure
