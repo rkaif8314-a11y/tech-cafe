@@ -49,11 +49,9 @@ export default function AuthGate({ children }: Props) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
-  const [role, setRole] = useState<Role>('student');
   const [studentId, setStudentId] = useState('');
   const [program, setProgram] = useState('B.Tech');
   const [discipline, setDiscipline] = useState('Electrical Engineering');
-  const [phone, setPhone] = useState('');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [needsProfile, setNeedsProfile] = useState(false);
@@ -97,16 +95,13 @@ export default function AuthGate({ children }: Props) {
     event.preventDefault();
     setBusy(true);
     setMessage('');
-
     try {
       const normalizedEmail = email.trim().toLowerCase();
-
       if (mode === 'reset') {
         await sendPasswordResetEmail(auth, normalizedEmail);
         setMessage('Password reset instructions have been sent to your email.');
         return;
       }
-
       if (mode === 'signup') {
         const credential = await createUserWithEmailAndPassword(auth, normalizedEmail, password);
         if (name.trim()) await updateProfile(credential.user, { displayName: name.trim() });
@@ -142,25 +137,26 @@ export default function AuthGate({ children }: Props) {
 
     try {
       if (!name.trim()) throw new Error('Please enter your name.');
-      if (!studentId.trim()) throw new Error('Please enter your IIT Bhilai ID.');
-      if (role === 'delivery_partner' && !phone.trim()) throw new Error('Please enter a phone number for delivery work.');
+      if (!studentId.trim()) throw new Error('Please enter your IIT Bhilai ID / Student ID.');
 
+      // New accounts are always students. Admin/delivery roles are assigned
+      // separately by an authorized administrator, never by the user.
       const nextProfile: Profile = {
         uid: user.uid,
         email: user.email.toLowerCase(),
         name: name.trim(),
-        role,
+        role: profile?.role || 'student',
         studentId: studentId.trim(),
         program,
         discipline,
-        ...(phone.trim() ? { phone: phone.trim() } : {}),
+        ...(profile?.phone ? { phone: profile.phone } : {}),
         ...(profile?.createdAt ? { createdAt: profile.createdAt } : { createdAt: serverTimestamp() }),
         updatedAt: serverTimestamp(),
       };
 
       await setDoc(doc(db, 'profiles', user.uid), nextProfile, { merge: true });
       setProfile(nextProfile);
-      localStorage.setItem('techcafe-role', role);
+      localStorage.setItem('techcafe-role', nextProfile.role);
       setNeedsProfile(false);
       window.location.reload();
     } catch (error) {
@@ -190,23 +186,18 @@ export default function AuthGate({ children }: Props) {
           <p style={styles.subtitle}>One-time setup before entering Tech Cafe.</p>
           <form onSubmit={saveProfile} style={styles.form}>
             <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Full name" required style={styles.input} />
-            <input value={studentId} onChange={(e) => setStudentId(e.target.value)} placeholder="IIT Bhilai ID / Roll number" required style={styles.input} />
-            <select value={role} onChange={(e) => setRole(e.target.value as Role)} style={styles.input}>
-              <option value="student">Student</option>
-              <option value="kitchen_admin">Admin / Kitchen</option>
-              <option value="delivery_partner">Delivery Boy / Partner</option>
-            </select>
+            <input value={studentId} onChange={(e) => setStudentId(e.target.value)} placeholder="Student ID / Roll number" required style={styles.input} />
+            <div style={styles.readonlyRole}>Account type: <strong>Student</strong></div>
             <select value={program} onChange={(e) => setProgram(e.target.value)} style={styles.input}>
               {PROGRAMS.map((item) => <option key={item}>{item}</option>)}
             </select>
             <select value={discipline} onChange={(e) => setDiscipline(e.target.value)} style={styles.input}>
               {DISCIPLINES.map((item) => <option key={item}>{item}</option>)}
             </select>
-            {role === 'delivery_partner' && <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Phone number" inputMode="tel" required style={styles.input} />}
             <button disabled={busy} style={styles.primary}>{busy ? 'Saving…' : 'Continue to Tech Cafe'}</button>
           </form>
           {message && <div style={styles.message}>{message}</div>}
-          <p style={styles.legal}>Use any valid email address for your Tech Cafe account.</p>
+          <p style={styles.legal}>Any valid email address can use Tech Cafe. Your account data is linked to your Firebase user ID.</p>
         </section>
       </main>
     );
@@ -271,6 +262,7 @@ const styles: Record<string, CSSProperties> = {
   activeTab: { background: '#fff', color: '#111827', boxShadow: '0 1px 3px rgba(0,0,0,.08)' },
   form: { display: 'grid', gap: 12 },
   input: { width: '100%', boxSizing: 'border-box', border: '1px solid #d1d5db', borderRadius: 11, padding: '13px 14px', fontSize: 15, outline: 'none', background: '#fff' },
+  readonlyRole: { border: '1px solid #e5e7eb', borderRadius: 11, padding: '13px 14px', fontSize: 14, color: '#6b7280', background: '#f9fafb' },
   primary: { border: 0, borderRadius: 11, padding: '13px 14px', background: '#111827', color: '#fff', fontWeight: 700, cursor: 'pointer' },
   link: { display: 'block', margin: '12px auto 0', border: 0, background: 'transparent', color: '#4A5D4E', cursor: 'pointer', fontWeight: 700, fontSize: 13 },
   divider: { textAlign: 'center', color: '#9ca3af', fontSize: 12, margin: '20px 0 12px' },
