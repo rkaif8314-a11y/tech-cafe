@@ -1,11 +1,22 @@
 import type { DeliveryTask, MenuItem, Order, OrderItemSummary, StudentUser } from '../types';
+import { supabase } from './supabaseClient';
 
 const SUPABASE_URL = (import.meta.env.VITE_SUPABASE_URL as string | undefined) || 'https://sdnoortvdfbcgnwbgczm.supabase.co';
 const SUPABASE_KEY = (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined) || 'sb_publishable_zpWru2ZlvIisESMd0uSHiw_DXmXhj2p';
 const rest = `${SUPABASE_URL}/rest/v1`;
 
 async function request<T>(table: string, init: RequestInit = {}, query = ''): Promise<T> {
-  const response = await fetch(`${rest}/${table}${query}`, { ...init, headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json', ...(init.headers || {}) } });
+  const { data } = await supabase.auth.getSession();
+  const token = data.session?.access_token || SUPABASE_KEY;
+  const response = await fetch(`${rest}/${table}${query}`, {
+    ...init,
+    headers: {
+      apikey: SUPABASE_KEY,
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/json',
+      ...(init.headers || {}),
+    },
+  });
   if (!response.ok) throw new Error(`Supabase ${response.status}: ${await response.text()}`);
   if (response.status === 204) return undefined as T;
   return response.json() as Promise<T>;
@@ -41,7 +52,11 @@ export async function verifyStudent(rollNumber: string): Promise<StudentUser | n
 }
 
 export async function createOrder(order: Order): Promise<Order> {
-  const created = await request<any[]>('orders', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ display_id: order.displayId, customer_name: order.customerName, customer_phone: order.customerPhone, customer_roll: order.customerRoll, customer_hostel: order.customerHostel, customer_room: order.customerRoom, order_type: order.orderType, item_total: order.itemTotal, delivery_fee: order.deliveryFee, tax: order.tax, grand_total: order.grandTotal, status: order.status, estimated_minutes: order.estimatedMinutes, courier_name: order.courierName ?? null, courier_phone: order.courierPhone ?? null, courier_rating: order.courierRating ?? null, delivery_earnings: order.deliveryEarnings ?? null, pickup_outlet: order.pickupOutlet ?? null }) });
+  const { data: sessionData } = await supabase.auth.getSession();
+  const userId = sessionData.session?.user.id;
+  if (!userId) throw new Error('You must be signed in to place an order.');
+
+  const created = await request<any[]>('orders', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ user_id: userId, display_id: order.displayId, customer_name: order.customerName, customer_phone: order.customerPhone, customer_roll: order.customerRoll, customer_hostel: order.customerHostel, customer_room: order.customerRoom, order_type: order.orderType, item_total: order.itemTotal, delivery_fee: order.deliveryFee, tax: order.tax, grand_total: order.grandTotal, status: order.status, estimated_minutes: order.estimatedMinutes, courier_name: order.courierName ?? null, courier_phone: order.courierPhone ?? null, courier_rating: order.courierRating ?? null, delivery_earnings: order.deliveryEarnings ?? null, pickup_outlet: order.pickupOutlet ?? null }) });
   const row = created[0];
   await request('order_items', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(order.items.map(i => ({ order_id: row.id, name: i.name, quantity: i.quantity, price: i.price, notes: i.notes ?? null, customizations: [] }))) });
   return (await fetchOrders()).find(o => o.id === row.id) ?? order;
