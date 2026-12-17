@@ -9,7 +9,7 @@ interface VerificationScreenProps {
 }
 
 export const VerificationScreen: React.FC<VerificationScreenProps> = ({ onVerified, onBack }) => {
-  const [rollNumber, setRollNumber] = useState('11940010');
+  const [rollNumber, setRollNumber] = useState('DEMO-0001');
   const [showScanner, setShowScanner] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
@@ -103,7 +103,7 @@ export const VerificationScreen: React.FC<VerificationScreenProps> = ({ onVerifi
               value={rollNumber}
               onChange={(e) => setRollNumber(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter') void handleVerify(); }}
-              placeholder="e.g. 11940010"
+              placeholder="e.g. DEMO-0001"
               className="w-full px-3.5 py-3 rounded-xl bg-[#F9F8F3] border border-[#E8E4D9] text-[#2D342E] text-sm font-medium focus:outline-hidden focus:ring-2 focus:ring-[#4A5D4E]/20 focus:border-[#4A5D4E] transition placeholder:text-[#A59E8C]"
             />
             {errorMessage && <p className="text-xs text-red-600 mt-1 font-medium">{errorMessage}</p>}
@@ -123,7 +123,7 @@ export const VerificationScreen: React.FC<VerificationScreenProps> = ({ onVerifi
 
       <div className="pt-4 flex items-center justify-center gap-1.5 text-[11px] text-[#8A867A] text-center">
         <ShieldCheck className="w-3.5 h-3.5 text-[#4A5D4E]" />
-        <span>Campus ordering portal • Verification is checked against the Tech Cafe registry</span>
+        <span>Portfolio demo • Do not enter real student identity details</span>
       </div>
 
       <IdScannerModal

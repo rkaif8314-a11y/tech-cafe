@@ -1,55 +1,90 @@
 # Tech Cafe
 
-A campus-focused digital experience for discovering food, cafes, and useful student services.
+A campus-focused food discovery and ordering prototype built around the needs of a university community.
 
-## 🚀 Overview
+> **Project status:** Portfolio prototype — not an official IIT Bhilai service and not open for real orders. Menu items, prices, ratings, student accounts and order activity are demonstration data.
 
-Tech Cafe explores a simple way for students to discover campus food and cafe options through a modern web interface.
+## What it demonstrates
 
-## 🛠️ Tech Stack
+- Browse a campus-style menu, search items and view item details.
+- Customize items, manage a cart and walk through a checkout flow.
+- Explore order history and a simulated order-tracking experience.
+- Demonstrate separate student, kitchen-admin and delivery-partner interfaces.
+- Use Supabase Auth and database access for the connected demo environment.
+- Optionally try CafeAI menu recommendations through the server-side API route.
 
-- React
-- TypeScript
-- Vite
-- Modern CSS
+This is a learning and engineering prototype, not a production food-delivery service.
 
-## 🛠️ Run Locally
+## Technology
+
+- React, TypeScript and Vite
+- Tailwind CSS
+- Supabase Auth and PostgREST
+- Vercel serverless API route for optional CafeAI
+- GitHub Actions for type-check and build verification
+
+## Run locally
+
+Requirements: Node.js 20+ and npm.
 
 ```bash
 npm install
+cp .env.example .env.local
 npm run dev
 ```
 
-## 📦 Production Build
+Add your own Supabase project URL and publishable key to `.env.local`. The optional CafeAI endpoint also needs an OpenAI API key configured as a server-side environment variable in the deployment environment. Never commit real credentials.
+
+## Useful commands
 
 ```bash
-npm run build
+npm run dev       # Start the Vite development server
+npm run lint      # Run the TypeScript check
+npm run build     # Create the production build
+npm run preview   # Preview the production build locally
 ```
 
-## 📌 Project Status
+## Project structure
 
-Tech Cafe is an actively developed student-focused project and can be expanded with menus, locations, availability, reviews, and other campus utilities.
+```text
+api/                 Optional server-side CafeAI endpoint
+src/
+  components/
+    Auth/            Supabase authentication boundary
+    StudentApp/      Student browse, checkout and order screens
+    TechCafeDashboard/
+                     Kitchen operations interface
+    DeliveryPartner/ Delivery workflow interface
+    Shared/          Shared UI components
+  data/              Demonstration menu and sample data
+  lib/               Supabase client and data access
+  App.tsx            Application state and portal composition
+  main.tsx           Application entry point
+.github/
+  workflows/ci.yml   Type-check and production-build workflow
+```
 
----
+## Architecture notes
 
-**Built with React, TypeScript, Vite, and modern web technologies.**
+Supabase is the single authentication and application-data provider. The duplicate Firebase integration and Firebase deployment workflow have been removed. Client configuration is supplied through environment variables; service-role credentials must never be exposed in browser code.
 
+The app includes local demonstration data so the interface can still be explored when cloud data is unavailable. A successful local build does not prove that Supabase policies, authentication providers, or the CafeAI API are configured correctly.
 
-## User Roles
+## Scope and limitations
 
-The project can evolve around three practical campus roles: students who discover and order items, delivery partners who manage assigned deliveries, and administrators who manage catalog and operational information. Authorization should be enforced server-side rather than relying only on hidden UI controls.
+- No real restaurant, payment gateway, delivery network or campus ordering operation is connected.
+- Menu, student and order data are illustrative. Do not enter real student personal information.
+- The checkout and tracking screens are prototype flows, not proof of a completed transaction.
+- Admin and delivery interfaces are demonstrations and must not be treated as secure operational tools without a full authorization and policy review.
 
+## Before presenting
 
-## Architecture Notes
+1. Run `npm install`, `npm run lint` and `npm run build`.
+2. Test the main student browse, cart and checkout flows.
+3. Verify Supabase Auth and row-level security with test accounts if using a connected backend.
+4. Keep screenshots and demo accounts free of real personal information.
+5. Describe this accurately as a campus food-ordering prototype on your resume.
 
-A production version should keep presentation components separate from authentication, data access, and order-management logic. External service credentials belong in environment configuration. Network requests should expose explicit loading, success, and failure states so a temporary backend problem does not leave the interface appearing frozen. Cloud-backed mutations use rollback behavior when persistence fails, so the UI does not silently present an unsaved change as durable data.
+## License
 
-
-## Release Checklist
-
-- Install dependencies from the committed lockfile.
-- Run the production build.
-- Verify authentication and role routing.
-- Exercise the main browse and order flows.
-- Confirm environment variables are configured in the deployment platform.
-- Check that no private credentials are present in source files.
+No license is currently specified. All rights remain with the repository owner unless a license is added.

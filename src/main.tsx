@@ -1,8 +1,8 @@
 import React, { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
-import AuthGate from './components/AuthGate.tsx';
-import CafeAI from './components/CafeAI.tsx';
+import { AuthGate } from './components/Auth/AuthGate';
+import CafeAI from './components/CafeAI';
 import { fetchMenu } from './lib/supabaseRest';
 import { INITIAL_MENU_ITEMS } from './data/mockData';
 import type { MenuItem } from './types';
@@ -19,8 +19,7 @@ function AuthenticatedApp() {
         if (!cancelled && cloudMenu.length) setMenu(cloudMenu);
       })
       .catch(() => {
-        // Keep the demo menu available when the optional cloud data layer is
-        // not configured or temporarily unavailable.
+        // Keep the demo menu available if cloud data is unavailable.
       });
 
     return () => {

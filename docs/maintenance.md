@@ -1,9 +1,16 @@
-# Tech Cafe Maintenance
+# Maintenance policy
 
-Keep the campus experience reliable by checking the React UI, API routes, Firebase rules, and environment configuration when making changes.
+Tech Cafe is maintained as a portfolio prototype. Keep its scope small and do not add production operations unless there is a clear learning objective.
 
 ## Before merging
-- Run the production build.
-- Exercise changed API paths.
-- Review Firestore rules for least-privilege access.
-- Test responsive navigation and forms.
+
+- Run `npm install`.
+- Run `npm run lint`.
+- Run `npm run build`.
+- Test the student browse, cart, checkout and order-history flows.
+- If Supabase is enabled, test with synthetic accounts and verify RLS policies.
+- Keep credentials and personal data out of source code, commits, screenshots and issue reports.
+
+## Scope control
+
+Do not add real payments, live delivery dispatch, campus identity verification or production customer support. Clearly label simulated behavior.

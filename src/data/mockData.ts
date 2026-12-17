@@ -182,11 +182,11 @@ export const INITIAL_ORDERS: Order[] = [
   {
     id: 'ord-1042',
     displayId: '#TC-2099',
-    customerName: 'Rahul Sharma',
-    customerPhone: '+91 98765 43210',
-    customerRoll: '12140890',
+    customerName: 'Demo Customer 01',
+    customerPhone: 'Not available',
+    customerRoll: 'DEMO-0002',
     customerHostel: 'Hostel Kapila',
-    customerRoom: 'Room 214',
+    customerRoom: 'Room 002',
     orderType: 'delivery',
     items: [
       { name: 'Crispy Chicken Burger', quantity: 2, price: 300, notes: 'Extra mayo' },
@@ -199,18 +199,18 @@ export const INITIAL_ORDERS: Order[] = [
     status: 'new',
     placedAt: '2m ago',
     estimatedMinutes: 18,
-    courierName: 'Rajesh K.',
-    courierPhone: '+91 99887 76655',
+    courierName: 'Demo Courier 01',
+    courierPhone: 'Not available',
     courierRating: 4.8
   },
   {
     id: 'ord-1043',
     displayId: '#TC-2098',
-    customerName: 'Priya Patel',
-    customerPhone: '+91 98123 45678',
-    customerRoll: '12240112',
+    customerName: 'Demo Customer 02',
+    customerPhone: 'Not available',
+    customerRoll: 'DEMO-0003',
     customerHostel: 'Hostel Kanad',
-    customerRoom: 'Room 102',
+    customerRoom: 'Room 003',
     orderType: 'delivery',
     items: [
       { name: 'Paneer Tikka Wrap', quantity: 1, price: 119 },
@@ -223,16 +223,16 @@ export const INITIAL_ORDERS: Order[] = [
     status: 'preparing',
     placedAt: '8m ago',
     estimatedMinutes: 12,
-    courierName: 'Alex Kumar',
-    courierPhone: '+91 97766 55443',
+    courierName: 'Demo Courier 02',
+    courierPhone: 'Not available',
     courierRating: 4.8
   },
   {
     id: 'ord-1044',
     displayId: '#TC-2097',
-    customerName: 'Amit Singh',
-    customerPhone: '+91 98456 78901',
-    customerRoll: '12040555',
+    customerName: 'Demo Customer 03',
+    customerPhone: 'Not available',
+    customerRoll: 'DEMO-0004',
     customerHostel: 'Academic Block C',
     customerRoom: 'Lab 3',
     orderType: 'delivery',
@@ -246,18 +246,18 @@ export const INITIAL_ORDERS: Order[] = [
     status: 'preparing',
     placedAt: '14m ago',
     estimatedMinutes: 6,
-    courierName: 'Rajesh K.',
-    courierPhone: '+91 99887 76655',
+    courierName: 'Demo Courier 01',
+    courierPhone: 'Not available',
     courierRating: 4.8
   },
   {
     id: 'ord-1045',
     displayId: '#TC-2096',
-    customerName: 'Neha Gupta',
-    customerPhone: '+91 97654 32190',
-    customerRoll: '12340789',
+    customerName: 'Demo Customer 04',
+    customerPhone: 'Not available',
+    customerRoll: 'DEMO-0005',
     customerHostel: 'Hostel Kapila',
-    customerRoom: 'Room 305',
+    customerRoom: 'Room 004',
     orderType: 'pickup',
     items: [
       { name: 'Veg Thali', quantity: 1, price: 120 }
@@ -273,11 +273,11 @@ export const INITIAL_ORDERS: Order[] = [
   {
     id: 'ord-active-live',
     displayId: '#ORD-4921',
-    customerName: 'Kaif Ali',
-    customerPhone: '+91 99443 32211',
-    customerRoll: '11940010',
-    customerHostel: 'Hostel 1, Block A',
-    customerRoom: 'Room 204',
+    customerName: 'Demo Student',
+    customerPhone: 'Not available',
+    customerRoll: 'DEMO-0001',
+    customerHostel: 'Sample Hostel',
+    customerRoom: 'Room 001',
     orderType: 'delivery',
     items: [
       { name: 'Veg Maharaja Burger', quantity: 1, price: 129 },
@@ -290,18 +290,18 @@ export const INITIAL_ORDERS: Order[] = [
     status: 'preparing',
     placedAt: 'Just Now',
     estimatedMinutes: 12,
-    courierName: 'Rajesh K.',
-    courierPhone: '+91 99887 76655',
+    courierName: 'Demo Courier 01',
+    courierPhone: 'Not available',
     courierRating: 4.8
   },
   {
     id: 'ord-delivered-prev',
     displayId: '#ORD-4810',
-    customerName: 'Kaif Ali',
-    customerPhone: '+91 99443 32211',
-    customerRoll: '11940010',
-    customerHostel: 'Hostel 1, Block A',
-    customerRoom: 'Room 204',
+    customerName: 'Demo Student',
+    customerPhone: 'Not available',
+    customerRoll: 'DEMO-0001',
+    customerHostel: 'Sample Hostel',
+    customerRoom: 'Room 001',
     orderType: 'delivery',
     items: [
       { name: 'Paneer Tikka Combo', quantity: 1, price: 245 }
@@ -317,11 +317,11 @@ export const INITIAL_ORDERS: Order[] = [
   {
     id: 'ord-past-samosa',
     displayId: '#ORD-5012',
-    customerName: 'Kaif Ali',
-    customerPhone: '+91 99443 32211',
-    customerRoll: '11940010',
-    customerHostel: 'Hostel 1, Block A',
-    customerRoom: 'Room 204',
+    customerName: 'Demo Student',
+    customerPhone: 'Not available',
+    customerRoll: 'DEMO-0001',
+    customerHostel: 'Sample Hostel',
+    customerRoom: 'Room 001',
     orderType: 'delivery',
     items: [
       { name: 'Samosa & Chai Combo', quantity: 2, price: 120 }
@@ -333,8 +333,8 @@ export const INITIAL_ORDERS: Order[] = [
     status: 'preparing',
     placedAt: 'Just Now',
     estimatedMinutes: 10,
-    courierName: 'Alex Kumar',
-    courierPhone: '+91 97766 55443',
+    courierName: 'Demo Courier 02',
+    courierPhone: 'Not available',
     courierRating: 4.8
   }
 ];
@@ -346,8 +346,8 @@ export const INITIAL_DELIVERY_TASKS: DeliveryTask[] = [
     payout: 15,
     pickupLocation: 'Tech Cafe',
     dropOffLocation: 'Hostel Kanad, Room 302',
-    customerName: 'Rahul Sharma',
-    customerPhone: '+91 98765 43210',
+    customerName: 'Demo Customer 01',
+    customerPhone: 'Not available',
     itemsSummary: '2x Crispy Chicken Burger, 1x Cold Coffee',
     status: 'available',
     estimatedDistance: '0.6 km'
@@ -358,8 +358,8 @@ export const INITIAL_DELIVERY_TASKS: DeliveryTask[] = [
     payout: 20,
     pickupLocation: 'Nescafe',
     dropOffLocation: 'Academic Block C, Lab 2',
-    customerName: 'Vikram Mehta',
-    customerPhone: '+91 98765 11223',
+    customerName: 'Demo Customer 05',
+    customerPhone: 'Not available',
     itemsSummary: '1x Hazelnut Cappuccino, 2x Choco Muffin',
     status: 'available',
     estimatedDistance: '1.2 km'
@@ -370,8 +370,8 @@ export const INITIAL_DELIVERY_TASKS: DeliveryTask[] = [
     payout: 12,
     pickupLocation: 'Maggi Hotspot',
     dropOffLocation: 'Hostel Charaka, Room 105',
-    customerName: 'Ananya Roy',
-    customerPhone: '+91 98443 99887',
+    customerName: 'Demo Customer 06',
+    customerPhone: 'Not available',
     itemsSummary: '2x Cheese Butter Maggi',
     status: 'available',
     estimatedDistance: '0.4 km'
@@ -381,9 +381,9 @@ export const INITIAL_DELIVERY_TASKS: DeliveryTask[] = [
     orderCode: '#84920',
     payout: 18,
     pickupLocation: 'Tech Cafe',
-    dropOffLocation: 'Hostel Kapila, Block B, Floor 2, Room 214',
-    customerName: 'Rahul Sharma',
-    customerPhone: '+91 98765 43210',
+    dropOffLocation: 'Hostel Kapila, Block B, Floor 2, Room 002',
+    customerName: 'Demo Customer 01',
+    customerPhone: 'Not available',
     itemsSummary: '2x Veg Burger, 1x Cold Coffee',
     status: 'picked_up',
     estimatedDistance: '0.8 km'
@@ -391,11 +391,11 @@ export const INITIAL_DELIVERY_TASKS: DeliveryTask[] = [
 ];
 
 export const CURRENT_STUDENT_USER: StudentUser = {
-  name: 'Kaif Ali',
-  email: 'kaifali@iitbhilai.ac.in',
-  rollNumber: '11940010',
-  hostel: 'Hostel 1, Block A',
+  name: 'Demo Student',
+  email: 'demo@example.com',
+  rollNumber: 'DEMO-0001',
+  hostel: 'Sample Hostel',
   roomNumber: '204',
   isVerified: true,
-  phone: '+91 98765 43210'
+  phone: 'Not available'
 };
