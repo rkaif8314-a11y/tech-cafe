@@ -42,7 +42,7 @@ The project can evolve around three practical campus roles: students who discove
 
 ## Architecture Notes
 
-A production version should keep presentation components separate from authentication, data access, and order-management logic. External service credentials belong in environment configuration. Network requests should expose explicit loading, success, and failure states so a temporary backend problem does not leave the interface appearing frozen.
+A production version should keep presentation components separate from authentication, data access, and order-management logic. External service credentials belong in environment configuration. Network requests should expose explicit loading, success, and failure states so a temporary backend problem does not leave the interface appearing frozen. Cloud-backed mutations use rollback behavior when persistence fails, so the UI does not silently present an unsaved change as durable data.
 
 
 ## Release Checklist

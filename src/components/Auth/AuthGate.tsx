@@ -1,15 +1,24 @@
 import React, { useEffect, useState } from 'react';
-import { Github, Loader2, Mail, ShieldCheck } from 'lucide-react';
+import { Github, Loader2, Mail, ShieldCheck, GraduationCap, Bike, Store, CheckCircle2 } from 'lucide-react';
 import { supabase } from '../../lib/supabaseClient';
 import type { Session } from '@supabase/supabase-js';
 
+type Role = 'student' | 'kitchen_admin' | 'delivery_partner';
 type Props = { children: React.ReactNode };
 type Profile = { role?: 'student' | 'kitchen_admin' | 'delivery_partner' | 'admin'; full_name?: string | null };
+
+const ROLE_OPTIONS: Array<{ id: Role; title: string; description: string; icon: React.ReactNode }> = [
+  { id: 'student', title: 'Student', description: 'Browse the menu, order food and track orders.', icon: <GraduationCap className="h-6 w-6" /> },
+  { id: 'delivery_partner', title: 'Delivery Partner', description: 'View delivery tasks, earnings and active deliveries.', icon: <Bike className="h-6 w-6" /> },
+  { id: 'kitchen_admin', title: 'Kitchen Admin', description: 'Manage orders, menu, inventory and cafe operations.', icon: <Store className="h-6 w-6" /> },
+];
 
 export function AuthGate({ children }: Props) {
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
+  const [roleChooserOpen, setRoleChooserOpen] = useState(false);
+  const [selectedRole, setSelectedRole] = useState<Role | null>(null);
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -29,13 +38,24 @@ export function AuthGate({ children }: Props) {
     const loadProfile = async (userId: string) => {
       const { data } = await supabase.from('profiles').select('role,full_name').eq('id', userId).maybeSingle();
       if (mounted) setProfile(data || { role: 'student' });
+      return data || { role: 'student' };
+    };
+
+    const openRoleChooser = (nextProfile: Profile | null) => {
+      if (!mounted) return;
+      const role = nextProfile?.role === 'admin' ? 'kitchen_admin' : nextProfile?.role;
+      setSelectedRole(role || null);
+      setRoleChooserOpen(true);
     };
 
     const load = async () => {
       const { data } = await supabase.auth.getSession();
       if (!mounted) return;
       setSession(data.session);
-      if (data.session?.user) await loadProfile(data.session.user.id);
+      if (data.session?.user) {
+        const nextProfile = await loadProfile(data.session.user.id);
+        openRoleChooser(nextProfile);
+      }
       setLoading(false);
     };
 
@@ -45,12 +65,20 @@ export function AuthGate({ children }: Props) {
       setSession(nextSession);
       setError('');
       if (nextSession?.user) {
-        // Supabase auth callbacks run under an internal lock; defer the profile query so it does not re-enter auth work.
-        setTimeout(() => { if (mounted) void loadProfile(nextSession.user.id); }, 0);
+        setLoading(true);
+        // Supabase auth callbacks run under an internal lock; defer the profile query.
+        setTimeout(async () => {
+          if (!mounted) return;
+          const nextProfile = await loadProfile(nextSession.user.id);
+          openRoleChooser(nextProfile);
+          if (mounted) setLoading(false);
+        }, 0);
       } else {
         setProfile(null);
+        setSelectedRole(null);
+        setRoleChooserOpen(false);
+        setLoading(false);
       }
-      setLoading(false);
     });
 
     return () => {
@@ -95,8 +123,56 @@ export function AuthGate({ children }: Props) {
     if (resetError) setError(resetError.message); else setMessage('Password reset email sent.');
   };
 
+  const chooseRole = (role: Role) => {
+    const allowedRole: Role | null = profile?.role === 'admin' ? 'kitchen_admin' : profile?.role || null;
+    if (allowedRole && role !== allowedRole) {
+      setError(`This account is registered for the ${ROLE_OPTIONS.find((item) => item.id === allowedRole)?.title || allowedRole} portal.`);
+      return;
+    }
+    setSelectedRole(role);
+    setRoleChooserOpen(false);
+    setError('');
+  };
+
   if (loading) return <div className="min-h-screen grid place-items-center bg-stone-950 text-white" role="status" aria-label="Loading Tech Cafe"><Loader2 className="animate-spin" /></div>;
-  if (session) return <>{children}</>;
+  if (session && roleChooserOpen) {
+    const allowedRole: Role | null = profile?.role === 'admin' ? 'kitchen_admin' : profile?.role || null;
+    return (
+      <main className="min-h-screen bg-stone-950 text-white flex items-center justify-center p-5">
+        <section className="w-full max-w-2xl rounded-3xl bg-white text-stone-900 p-6 sm:p-8 shadow-2xl" aria-labelledby="role-title">
+          <div className="mb-6 text-center">
+            <div className="mx-auto mb-4 inline-flex rounded-2xl bg-orange-500 p-3 text-white"><ShieldCheck /></div>
+            <h1 id="role-title" className="text-2xl sm:text-3xl font-black tracking-tight">Choose your Tech Cafe portal</h1>
+            <p className="mt-2 text-sm text-stone-500">Select where you want to continue. Your account permissions still control which portal you can access.</p>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-3">
+            {ROLE_OPTIONS.map((option) => {
+              const isAllowed = !allowedRole || option.id === allowedRole;
+              const isSelected = selectedRole === option.id;
+              return (
+                <button
+                  key={option.id}
+                  type="button"
+                  disabled={!isAllowed}
+                  onClick={() => chooseRole(option.id)}
+                  className={`relative rounded-2xl border p-4 text-left transition ${isSelected ? 'border-orange-500 bg-orange-50 ring-2 ring-orange-200' : isAllowed ? 'border-stone-200 hover:border-orange-300 hover:bg-stone-50' : 'cursor-not-allowed border-stone-100 bg-stone-50 opacity-45'}`}
+                >
+                  {isSelected && <CheckCircle2 className="absolute right-3 top-3 h-5 w-5 text-orange-500" />}
+                  <div className={`mb-4 inline-flex rounded-xl p-3 ${isAllowed ? 'bg-stone-100 text-stone-700' : 'bg-stone-100 text-stone-400'}`}>{option.icon}</div>
+                  <h2 className="font-bold">{option.title}</h2>
+                  <p className="mt-1 text-xs leading-5 text-stone-500">{option.description}</p>
+                  {!isAllowed && <p className="mt-3 text-[11px] font-semibold text-stone-400">Not assigned to this account</p>}
+                </button>
+              );
+            })}
+          </div>
+          {error && <p role="alert" className="mt-5 rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+          <p className="mt-5 text-center text-xs text-stone-400">You can choose a portal explicitly after every login instead of silently opening Student.</p>
+        </section>
+      </main>
+    );
+  }
+  if (session && selectedRole) return <>{children}</>;
 
   return (
     <main className="min-h-screen bg-stone-950 text-white flex items-center justify-center p-5">

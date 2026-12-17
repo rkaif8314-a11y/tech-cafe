@@ -1,12 +1,13 @@
 import type { DeliveryTask, MenuItem, Order, OrderItemSummary, StudentUser } from '../types';
-import { supabase } from './supabaseClient';
+import { supabase, isSupabaseConfigured, supabaseKey, supabaseUrl } from './supabaseClient';
 
-const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string;
-const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string;
+const SUPABASE_URL = supabaseUrl;
+const SUPABASE_KEY = supabaseKey;
 const rest = `${SUPABASE_URL}/rest/v1`;
 const REQUEST_TIMEOUT_MS = 15_000;
 
 async function request<T>(table: string, init: RequestInit = {}, query = ''): Promise<T> {
+  if (!isSupabaseConfigured) throw new Error('Supabase is not configured. Running Tech Cafe in local demo mode.');
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token || SUPABASE_KEY;
   const controller = new AbortController();
@@ -59,7 +60,24 @@ export async function fetchOrders(): Promise<Order[]> {
 export async function fetchDeliveryTasks(): Promise<DeliveryTask[]> { return (await request<any[]>('delivery_tasks', {}, '?select=*&order=created_at.desc&limit=100')).map(taskFromRow); }
 
 export async function verifyStudent(rollNumber: string): Promise<StudentUser | null> {
-  const rows = await request<any[]>('profiles', {}, `?select=*&roll_number=eq.${encodeURIComponent(rollNumber)}&limit=1`);
+  const normalizedRollNumber = rollNumber.trim();
+  if (!normalizedRollNumber) return null;
+
+  // Keep campus verification usable in local/demo deployments. Production
+  // deployments with Supabase still validate against the real registry.
+  if (!isSupabaseConfigured) {
+    return {
+      name: 'Tech Cafe Student',
+      email: '',
+      rollNumber: normalizedRollNumber,
+      hostel: 'Hostel',
+      roomNumber: '—',
+      isVerified: true,
+      phone: '',
+    };
+  }
+
+  const rows = await request<any[]>('profiles', {}, `?select=*&roll_number=eq.${encodeURIComponent(normalizedRollNumber)}&limit=1`);
   if (!rows[0]) return null;
   const r = rows[0];
   return { name: r.name, email: r.email ?? '', rollNumber: r.roll_number, hostel: r.hostel ?? '', roomNumber: r.room_number ?? '', isVerified: Boolean(r.is_verified), phone: r.phone ?? '' };
