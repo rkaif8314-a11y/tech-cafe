@@ -1,12 +1,15 @@
 import { initializeApp } from 'firebase/app';
+import { getAuth } from 'firebase/auth';
 
 const firebaseConfig = {
-  apiKey: 'AIzaSyBLc89TJFHdcaeYSDDKFy4wWePGxI7SJnU',
-  authDomain: 'tech-cafe-12bc5.firebaseapp.com',
-  projectId: 'tech-cafe-12bc5',
-  storageBucket: 'tech-cafe-12bc5.firebasestorage.app',
-  messagingSenderId: '182078855693',
-  appId: '1:182078855693:web:2cac4d0d2f8c29612ed344',
+  apiKey: 'AIzaSyB-ubsSWBDb0_gH_yjrP6_9NLJsICtck',
+  authDomain: 'tech-cafe-7b937.firebaseapp.com',
+  projectId: 'tech-cafe-7b937',
+  storageBucket: 'tech-cafe-7b937.firebasestorage.app',
+  messagingSenderId: '490955533633',
+  appId: '1:490955533633:web:8c71ae14eed339438746',
+  measurementId: 'G-CCRW8H7MM',
 };
 
 export const firebaseApp = initializeApp(firebaseConfig);
+export const auth = getAuth(firebaseApp);
