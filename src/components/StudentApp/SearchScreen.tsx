@@ -30,7 +30,7 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
   });
 
   return (
-    <div className="min-h-full bg-[#FDFCF7] flex flex-col justify-between max-w-md mx-auto relative font-sans text-[#2D342E] pb-20">
+    <div className="min-h-full bg-[#FDFCF7] flex flex-col justify-between w-full md:max-w-6xl mx-auto relative font-sans text-[#2D342E] pb-20">
       {/* Header with Search */}
       <div className="px-4 pt-3 pb-3 bg-[#FDFCF7] border-b border-[#E8E4D9] sticky top-0 z-20">
         <div className="flex items-center gap-2">

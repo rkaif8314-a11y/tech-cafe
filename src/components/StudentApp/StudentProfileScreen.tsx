@@ -77,7 +77,7 @@ export const StudentProfileScreen: React.FC<StudentProfileScreenProps> = ({
   const initials = useMemo(() => name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase() || 'TC', [name]);
 
   return (
-    <div className="min-h-full bg-[#FDFCF7] flex flex-col justify-between max-w-md mx-auto relative font-sans text-[#2D342E] pb-24">
+    <div className="min-h-full bg-[#FDFCF7] flex flex-col justify-between w-full md:max-w-6xl mx-auto relative font-sans text-[#2D342E] pb-24">
       <div className="px-4 pt-3 pb-3 bg-[#FDFCF7] border-b border-[#E8E4D9] flex items-center justify-between sticky top-0 z-20">
         <button onClick={() => onNavigate('home')} className="p-2 -ml-2 rounded-full hover:bg-[#E8E4D9]/60 text-[#2D342E] transition active:scale-95" aria-label="Back">
           <ArrowLeft className="w-6 h-6" />

@@ -50,7 +50,7 @@ export const OrderHistoryScreen: React.FC<OrderHistoryScreenProps> = ({
   });
 
   return (
-    <div className="min-h-full bg-[#FDFCF7] flex flex-col justify-between max-w-md mx-auto relative font-sans text-[#2D342E] pb-20">
+    <div className="min-h-full bg-[#FDFCF7] flex flex-col justify-between w-full md:max-w-6xl mx-auto relative font-sans text-[#2D342E] pb-20">
       {/* Top Header */}
       <div className="px-4 pt-3 pb-3 flex items-center justify-between bg-[#FDFCF7] border-b border-[#E8E4D9] sticky top-0 z-20">
         <button
@@ -277,7 +277,7 @@ export const OrderHistoryScreen: React.FC<OrderHistoryScreenProps> = ({
       )}
 
       {/* Bottom Navigation */}
-      <div className="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-[#FDFCF7] border-t border-[#E8E4D9] px-6 py-2 flex items-center justify-between z-20 shadow-sm">
+      <div className="fixed bottom-0 left-0 right-0 w-full md:max-w-6xl mx-auto bg-[#FDFCF7] border-t border-[#E8E4D9] px-6 py-2 flex items-center justify-between z-20 shadow-sm">
         <button
           onClick={() => onNavigate('home')}
           className="flex flex-col items-center gap-1 text-[#8A867A] hover:text-[#2D342E] focus:outline-hidden"

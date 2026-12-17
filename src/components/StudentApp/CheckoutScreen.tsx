@@ -109,7 +109,7 @@ export const CheckoutScreen: React.FC<CheckoutScreenProps> = ({
   };
 
   return (
-    <div className="min-h-full bg-[#FDFCF7] flex flex-col justify-between p-4 max-w-md mx-auto relative font-sans text-[#2D342E] pb-28">
+    <div className="min-h-full bg-[#FDFCF7] flex flex-col justify-between p-4 w-full md:max-w-6xl mx-auto relative font-sans text-[#2D342E] pb-28">
       {/* Header */}
       <div className="flex items-center gap-3 pt-2 pb-4">
         <button
@@ -322,7 +322,7 @@ export const CheckoutScreen: React.FC<CheckoutScreenProps> = ({
       </div>
 
       {/* Sticky Bottom Payment Button */}
-      <div className="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-[#FDFCF7] border-t border-[#E8E4D9] p-4 z-20 shadow-sm">
+      <div className="fixed bottom-0 left-0 right-0 w-full md:max-w-6xl mx-auto bg-[#FDFCF7] border-t border-[#E8E4D9] p-4 z-20 shadow-sm">
         <button
           onClick={handlePay}
           disabled={isProcessing || cart.length === 0}

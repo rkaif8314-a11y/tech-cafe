@@ -58,7 +58,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   });
 
   return (
-    <div className="min-h-full bg-[#FDFCF7] flex flex-col justify-between max-w-md mx-auto relative font-sans text-[#2D342E] pb-20">
+    <div className="min-h-full bg-[#FDFCF7] flex flex-col justify-between w-full md:max-w-6xl mx-auto relative font-sans text-[#2D342E] pb-20">
       {/* Top Header Location & Notifications */}
       <div className="px-4 pt-3 pb-2 flex items-center justify-between bg-[#FDFCF7]/90 backdrop-blur-md sticky top-0 z-20 border-b border-[#E8E4D9]">
         <div className="flex items-center gap-2">
@@ -285,7 +285,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
       {/* Floating Cart Bar if cart has items */}
       {cart.length > 0 && currentScreen === 'home' && (
-        <div className="fixed bottom-20 left-4 right-4 max-w-md mx-auto z-30 animate-in slide-in-from-bottom-3 duration-200">
+        <div className="fixed bottom-20 left-4 right-4 w-full md:max-w-6xl mx-auto z-30 animate-in slide-in-from-bottom-3 duration-200">
           <button
             onClick={() => onNavigate('checkout')}
             className="w-full bg-[#4A5D4E] hover:bg-[#3A4D3E] text-white p-3.5 rounded-2xl shadow-lg flex items-center justify-between font-semibold text-sm transition active:scale-98"
@@ -304,7 +304,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       )}
 
       {/* Bottom Navigation Bar */}
-      <div className="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-[#FDFCF7] border-t border-[#E8E4D9] px-6 py-2 flex items-center justify-between z-20 shadow-sm">
+      <div className="fixed bottom-0 left-0 right-0 w-full md:max-w-6xl mx-auto bg-[#FDFCF7] border-t border-[#E8E4D9] px-6 py-2 flex items-center justify-between z-20 shadow-sm">
         <button
           onClick={() => onNavigate('home')}
           className="flex flex-col items-center gap-1 text-[#4A5D4E] focus:outline-hidden"
