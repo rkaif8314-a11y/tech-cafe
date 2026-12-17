@@ -1,0 +1,17 @@
+{
+  "name": "Tech Cafe | IIT Bhilai",
+  "short_name": "Tech Cafe",
+  "description": "Campus food ordering, kitchen operations and delivery.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FDFCF7",
+  "theme_color": "#2D342E",
+  "icons": [
+    {
+      "src": "/tech-cafe-logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
