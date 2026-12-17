@@ -33,3 +33,23 @@ Tech Cafe is an actively developed student-focused project and can be expanded w
 ---
 
 **Built with React, TypeScript, Vite, and modern web technologies.**
+
+
+## User Roles
+
+The project can evolve around three practical campus roles: students who discover and order items, delivery partners who manage assigned deliveries, and administrators who manage catalog and operational information. Authorization should be enforced server-side rather than relying only on hidden UI controls.
+
+
+## Architecture Notes
+
+A production version should keep presentation components separate from authentication, data access, and order-management logic. External service credentials belong in environment configuration. Network requests should expose explicit loading, success, and failure states so a temporary backend problem does not leave the interface appearing frozen.
+
+
+## Release Checklist
+
+- Install dependencies from the committed lockfile.
+- Run the production build.
+- Verify authentication and role routing.
+- Exercise the main browse and order flows.
+- Confirm environment variables are configured in the deployment platform.
+- Check that no private credentials are present in source files.
