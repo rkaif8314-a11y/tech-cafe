@@ -30,7 +30,6 @@ type Profile = {
   updatedAt?: unknown;
 };
 
-const IIT_EMAIL = /^[^\s@]+@iitbhilai\.ac\.in$/i;
 const PROGRAMS = ['B.Tech', 'M.Tech', 'M.Sc', 'Ph.D.', 'Other'];
 const DISCIPLINES = [
   'Computer Science & Engineering',
@@ -41,10 +40,6 @@ const DISCIPLINES = [
   'Civil Engineering',
   'Other',
 ];
-
-function validIITEmail(email: string) {
-  return IIT_EMAIL.test(email.trim());
-}
 
 export default function AuthGate({ children }: Props) {
   const [user, setUser] = useState<User | null>(null);
@@ -75,16 +70,6 @@ export default function AuthGate({ children }: Props) {
         return;
       }
 
-      if (!nextUser.email || !validIITEmail(nextUser.email)) {
-        await signOut(auth);
-        setUser(null);
-        setProfile(null);
-        setNeedsProfile(false);
-        setMessage('Only IIT Bhilai email addresses ending in @iitbhilai.ac.in are allowed.');
-        setLoading(false);
-        return;
-      }
-
       try {
         const snapshot = await getDoc(doc(db, 'profiles', nextUser.uid));
         if (snapshot.exists()) {
@@ -95,7 +80,7 @@ export default function AuthGate({ children }: Props) {
         } else {
           setProfile(null);
           setNeedsProfile(true);
-          setEmail(nextUser.email);
+          setEmail(nextUser.email || '');
           setName(nextUser.displayName || '');
         }
       } catch (error) {
@@ -115,9 +100,6 @@ export default function AuthGate({ children }: Props) {
 
     try {
       const normalizedEmail = email.trim().toLowerCase();
-      if (!validIITEmail(normalizedEmail)) {
-        throw new Error('Please use your IIT Bhilai email ending with @iitbhilai.ac.in.');
-      }
 
       if (mode === 'reset') {
         await sendPasswordResetEmail(auth, normalizedEmail);
@@ -144,11 +126,7 @@ export default function AuthGate({ children }: Props) {
     try {
       const provider = new GoogleAuthProvider();
       provider.setCustomParameters({ prompt: 'select_account' });
-      const result = await signInWithPopup(auth, provider);
-      if (!result.user.email || !validIITEmail(result.user.email)) {
-        await signOut(auth);
-        throw new Error('Only IIT Bhilai Google accounts ending in @iitbhilai.ac.in are allowed.');
-      }
+      await signInWithPopup(auth, provider);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'Google sign-in failed. Please try again.');
     } finally {
@@ -163,7 +141,6 @@ export default function AuthGate({ children }: Props) {
     setMessage('');
 
     try {
-      if (!validIITEmail(user.email)) throw new Error('Only @iitbhilai.ac.in accounts are allowed.');
       if (!name.trim()) throw new Error('Please enter your name.');
       if (!studentId.trim()) throw new Error('Please enter your IIT Bhilai ID.');
       if (role === 'delivery_partner' && !phone.trim()) throw new Error('Please enter a phone number for delivery work.');
@@ -229,7 +206,7 @@ export default function AuthGate({ children }: Props) {
             <button disabled={busy} style={styles.primary}>{busy ? 'Saving…' : 'Continue to Tech Cafe'}</button>
           </form>
           {message && <div style={styles.message}>{message}</div>}
-          <p style={styles.legal}>Your IIT Bhilai email is used as your campus identity.</p>
+          <p style={styles.legal}>Use any valid email address for your Tech Cafe account.</p>
         </section>
       </main>
     );
@@ -260,7 +237,7 @@ export default function AuthGate({ children }: Props) {
 
         <form onSubmit={submit} style={styles.form}>
           {mode === 'signup' && <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Full name" required style={styles.input} />}
-          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="IIT Bhilai email (name@iitbhilai.ac.in)" autoComplete="email" required style={styles.input} />
+          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email address" autoComplete="email" required style={styles.input} />
           {mode !== 'reset' && <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password (8+ characters)" minLength={8} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} required style={styles.input} />}
           <button disabled={busy} style={styles.primary}>{busy ? 'Please wait…' : mode === 'reset' ? 'Send reset email' : mode === 'signin' ? 'Sign in' : 'Create account'}</button>
         </form>
@@ -276,7 +253,7 @@ export default function AuthGate({ children }: Props) {
         )}
 
         {message && <div style={styles.message}>{message}</div>}
-        <p style={styles.legal}>Only IIT Bhilai email addresses ending in @iitbhilai.ac.in can use Tech Cafe.</p>
+        <p style={styles.legal}>Any valid email address can use Tech Cafe.</p>
       </section>
     </main>
   );
