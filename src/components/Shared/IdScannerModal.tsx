@@ -1,7 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Camera, X, CheckCircle2, ScanLine, Sparkles, AlertCircle } from 'lucide-react';
-import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
-import { auth, db } from '../../firebase';
 
 interface IdScannerModalProps {
   isOpen: boolean;
@@ -62,31 +60,11 @@ export const IdScannerModal: React.FC<IdScannerModalProps> = ({ isOpen, onClose,
       if (videoRef.current) videoRef.current.srcObject = null;
     };
 
-    const saveScan = async (data: ScannedData) => {
-      const currentUser = auth.currentUser;
-      if (!currentUser) return;
-      try {
-        await setDoc(doc(db, 'profiles', currentUser.uid), {
-          idScan: {
-            roll: data.roll,
-            name: data.name || currentUser.displayName || '',
-            scannedAt: serverTimestamp(),
-          },
-          studentId: data.roll,
-          ...(data.name ? { name: data.name } : {}),
-          updatedAt: serverTimestamp(),
-        }, { merge: true });
-      } catch (error) {
-        console.warn('Could not save ID scan:', error);
-      }
-    };
-
     const complete = async (data: ScannedData) => {
       if (cancelled || !data.roll || !scanningRef.current) return;
       scanningRef.current = false;
       setScanning(false);
       setScannedData(data);
-      await saveScan(data);
       stopCamera();
     };
 
@@ -172,7 +150,7 @@ export const IdScannerModal: React.FC<IdScannerModalProps> = ({ isOpen, onClose,
         <div className="p-4 border-t border-[#3D473E] space-y-3">
           {errorMessage && <div className="flex gap-2 items-start rounded-xl bg-[#45382A] p-3 text-xs text-[#FAEDCD]"><AlertCircle className="w-4 h-4 shrink-0" /><span>{errorMessage}</span></div>}
           {scannedData ? (
-            <button onClick={() => { onScanComplete(scannedData.roll, scannedData.name); onClose(); }} className="w-full py-3 bg-[#4A5D4E] hover:bg-[#3A4D3E] text-white font-semibold rounded-2xl flex items-center justify-center gap-2 shadow-md transition"><Sparkles className="w-4 h-4 text-[#D4A373]" />Use & Save ID ({scannedData.roll})</button>
+            <button onClick={() => { onScanComplete(scannedData.roll, scannedData.name); onClose(); }} className="w-full py-3 bg-[#4A5D4E] hover:bg-[#3A4D3E] text-white font-semibold rounded-2xl flex items-center justify-center gap-2 shadow-md transition"><Sparkles className="w-4 h-4 text-[#D4A373]" />Use detected ID ({scannedData.roll})</button>
           ) : (
             <p className="text-center text-xs text-[#A59E8C]">{scanning ? 'Scanning for your campus QR / barcode…' : 'Scanner stopped.'}</p>
           )}

@@ -37,8 +37,9 @@ export function AuthGate({ children }: Props) {
 
     const loadProfile = async (userId: string) => {
       const { data } = await supabase.from('profiles').select('role,full_name').eq('id', userId).maybeSingle();
-      if (mounted) setProfile(data || { role: 'student' });
-      return data || { role: 'student' };
+      const nextProfile: Profile = data ?? { role: 'student' };
+      if (mounted) setProfile(nextProfile);
+      return nextProfile;
     };
 
     const openRoleChooser = (nextProfile: Profile | null) => {
